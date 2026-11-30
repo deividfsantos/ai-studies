@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phase 2 — How LLMs work under the hood</title>
+<style>
+  :root {
+    --paper: #F5F2EA;
+    --paper-2: #ECE7DB;
+    --card: #FFFDF8;
+    --ink: #1B1F24;
+    --muted: #5D6571;
+    --faint: #B5AE9F;
+    --rule: #D6CFBF;
+    --accent: #C8471B;
+    --accent-soft: #F3D9CC;
+    --teal: #1E6B66;
+    --teal-soft: #D3E6E3;
+    --code-bg: #17191E;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, "DejaVu Serif", serif;
+    --sans: "Inter", "Segoe UI", "Ubuntu", "Helvetica Neue", Arial, system-ui, sans-serif;
+    --mono: "JetBrains Mono", "Fira Code", "Cascadia Code", "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #0E0F12; overflow: hidden; }
+  body { font-family: var(--sans); color: var(--ink); -webkit-font-smoothing: antialiased; }
+
+  #stage { position: absolute; left: 50%; top: 50%; width: 1600px; height: 900px; transform-origin: 0 0; }
+  .slide {
+    position: absolute; inset: 0; width: 1600px; height: 900px;
+    background: var(--paper); padding: 72px 100px 0; display: none; overflow: hidden;
+  }
+  .slide.active { display: block; }
+
+  .kicker { font: 600 20px/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--accent); margin-bottom: 18px; }
+  h1, h2, h3 { font-family: var(--serif); font-weight: 600; letter-spacing: -.01em; margin: 0; }
+  h2 { font-size: 60px; line-height: 1.08; margin-bottom: 52px; max-width: 1350px; }
+  p { margin: 0; }
+  .muted { color: var(--muted); }
+  .em { color: var(--accent); }
+  .tag { font: 600 15px/1 var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  .note { font-size: 18px; color: var(--muted); }
+  code.inline { font-family: var(--mono); font-size: .86em; background: var(--paper-2); padding: 2px 8px; border-radius: 6px; }
+
+  .footer {
+    position: absolute; left: 100px; right: 100px; bottom: 34px; display: flex; justify-content: space-between;
+    font: 500 17px/1 var(--sans); color: var(--muted); border-top: 1px solid var(--rule); padding-top: 16px;
+  }
+  .row { display: flex; gap: 64px; align-items: center; }
+  .col { flex: 1; min-width: 0; }
+
+  ul.points { list-style: none; padding: 0; margin: 0; font-size: 34px; line-height: 1.3; }
+  ul.points li { padding: 0 0 30px 38px; position: relative; }
+  ul.points li::before { content: ""; position: absolute; left: 0; top: 19px; width: 16px; height: 4px; background: var(--accent); }
+  ul.points li b { font-weight: 650; }
+  .arrow-r { color: var(--accent); font-weight: 700; padding: 0 6px; }
+
+  .fill { position: absolute; left: 100px; right: 100px; top: var(--top, 200px); bottom: 100px; display: flex; flex-direction: column; justify-content: center; }
+  /* ---------- code ---------- */
+  pre.code {
+    margin: 0; background: var(--code-bg); color: #E3E5E8; border-radius: 14px; padding: 18px 0 20px;
+    font: 17px/1.44 var(--mono); overflow: hidden; box-shadow: 0 18px 40px -24px rgba(0,0,0,.55);
+  }
+  pre.code .file { display: flex; justify-content: space-between; padding: 0 26px 12px; margin-bottom: 12px; border-bottom: 1px solid #2A2E36; color: #8A93A3; font-size: 15px; }
+  pre.code .ln { display: block; padding: 0 26px 0 0; white-space: pre; transition: opacity .2s, background .2s; }
+  pre.code .ln .g { display: inline-block; width: 46px; text-align: center; color: #5C6472; font-size: 13px; user-select: none; }
+  pre.code .ln .g b { display: inline-block; min-width: 22px; line-height: 22px; border-radius: 11px; background: #343A45; color: #C9CDD3; font-weight: 600; }
+  pre.code .ln.gap { color: #5C6472; }
+  pre.code.stepping .ln { opacity: .32; }
+  pre.code.stepping .ln.hl { opacity: 1; background: rgba(242,158,116,.13); box-shadow: inset 4px 0 0 #F29E74; }
+  pre.code.stepping .ln.hl .g b { background: #F29E74; color: #17191E; }
+  .t-kw { color: #F29E74; } .t-str { color: #A9D18E; } .t-com { color: #7E8796; font-style: italic; }
+  .t-num { color: #E7C27D; } .t-ann { color: #9DB4F0; } .t-type { color: #8FD0D8; }
+
+  /* ---------- walkthrough ---------- */
+  .codeslide { padding-top: 58px; }
+  .codeslide h2 { font-size: 44px; margin-bottom: 28px; }
+  .walk { display: flex; gap: 40px; align-items: flex-start; }
+  .walk pre.code { width: 900px; flex: none; }
+  ol.steps { list-style: none; margin: 0; padding: 0; flex: 1; }
+  ol.steps li { display: flex; gap: 18px; align-items: flex-start; font-size: 25px; line-height: 1.3; padding: 18px 0; border-bottom: 1px solid var(--rule); opacity: .3; transition: opacity .2s; }
+  ol.steps li:first-child { padding-top: 4px; }
+  ol.steps li .n { flex: none; width: 38px; height: 38px; border-radius: 50%; background: var(--ink); color: var(--paper); font: 600 18px/38px var(--mono); text-align: center; }
+  ol.steps li.done { opacity: .62; }
+  ol.steps li.active { opacity: 1; }
+  ol.steps li.active .n { background: var(--accent); }
+  ol.steps li small { display: block; font-size: 18px; color: var(--muted); margin-top: 4px; }
+  .walk-hint { margin-top: 18px; font-size: 16px; color: var(--muted); }
+
+  /* ---------- title ---------- */
+  .title-slide { background: var(--ink); color: #F5F2EA; }
+  .title-slide .wrap { position: absolute; left: 100px; right: 100px; top: 230px; }
+  .title-slide .kicker { color: #F29E74; }
+  .title-slide h1 { font-size: 112px; line-height: 1.0; margin: 26px 0 44px; max-width: 1200px; }
+  .title-slide .sub { font-size: 32px; color: #C9CDD3; }
+  .title-slide .meta { position: absolute; left: 100px; right: 100px; bottom: 70px; display: flex; justify-content: space-between; font-size: 21px; color: #9AA1AB; border-top: 1px solid #3A3F47; padding-top: 22px; }
+  .title-slide .stripe { position: absolute; right: 100px; top: 96px; display: flex; gap: 10px; }
+  .title-slide .stripe span { font: 20px/1 var(--mono); padding: 10px 12px; border-radius: 8px; background: #2A2F37; color: #C9CDD3; white-space: pre; }
+  .title-slide .stripe span:nth-child(odd) { background: #3A2A22; color: #F29E74; }
+
+  /* ---------- agenda ---------- */
+  .agenda { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
+  .agenda .item { background: var(--card); border: 1px solid var(--rule); border-radius: 16px; padding: 40px 30px; display: flex; gap: 24px; align-items: center; }
+  .agenda svg { flex: none; }
+  .agenda .n { font: 600 16px/1 var(--mono); color: var(--accent); }
+  .agenda h3 { font-size: 32px; line-height: 1.1; margin: 8px 0 10px; }
+  .agenda .exp { display: inline-block; font: 500 15px/1 var(--mono); background: var(--teal-soft); color: #0F3E3B; padding: 6px 9px; border-radius: 6px; }
+  .agenda .exp.none { background: var(--paper-2); color: var(--muted); }
+
+  /* ---------- token chips ---------- */
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0 40px; }
+  .chip { font: 32px/1 var(--mono); padding: 15px 14px; border-radius: 9px; background: var(--teal-soft); color: #0F3E3B; white-space: pre; }
+  .chip:nth-child(even) { background: var(--accent-soft); color: #6A2208; }
+
+  /* ---------- bar chart ---------- */
+  .hbars .r { display: grid; grid-template-columns: 200px 1fr 70px; gap: 16px; align-items: center; font-size: 24px; margin: 16px 0; }
+  .hbars .b { height: 30px; background: var(--teal); border-radius: 3px; }
+  .hbars .b.warn { background: var(--accent); }
+  .hbars .v { font: 600 22px/1 var(--mono); text-align: right; }
+  .stat { background: var(--card); border: 1px solid var(--rule); border-radius: 16px; padding: 28px 32px; margin-bottom: 24px; }
+  .stat .big { font: 600 76px/1 var(--serif); color: var(--accent); }
+  .stat p { font-size: 24px; margin-top: 10px; line-height: 1.3; }
+
+  /* ---------- cards ---------- */
+  .cards { display: grid; gap: 28px; }
+  .card { background: var(--card); border: 1px solid var(--rule); border-radius: 16px; padding: 32px 34px; }
+  .card h3 { font-size: 34px; line-height: 1.15; margin: 0 0 14px; }
+  .card p { font-size: 24px; line-height: 1.4; color: #2E343C; }
+  .card .num { font: 600 17px/1 var(--mono); color: var(--accent); margin-bottom: 16px; display: block; letter-spacing: .06em; }
+  .card svg { display: block; margin-bottom: 20px; }
+  .lim .card { padding: 44px 38px; }
+  .lim .card h3 { font-size: 40px; }
+  .lim .card p { font-size: 27px; }
+  .lim .card svg { width: 92px; height: 92px; margin-bottom: 28px; }
+
+  /* ---------- next-token loop ---------- */
+  .loop { display: flex; align-items: center; gap: 26px; }
+  .box { background: var(--card); border: 1px solid var(--rule); border-radius: 14px; padding: 24px 26px; }
+  .box.dark { background: var(--ink); color: #F5F2EA; border-color: var(--ink); text-align: center; font: 600 30px/1.2 var(--serif); padding: 44px 36px; }
+  .bigarrow { font-size: 48px; color: var(--muted); }
+  .dist { width: 500px; }
+  .dist .r { display: grid; grid-template-columns: 160px 1fr 64px; align-items: center; gap: 12px; font-size: 23px; margin: 13px 0; }
+  .dist .r code { font-family: var(--mono); font-size: 21px; }
+  .dist .r .b { height: 24px; background: var(--teal); border-radius: 3px; }
+  .dist .r.pick .b { background: var(--accent); }
+  .dist .r.pick code { color: var(--accent); font-weight: 700; }
+  .dist .r span:last-child { text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); }
+  .cycle { display: flex; gap: 18px; margin-top: 56px; align-items: center; font: 600 34px/1 var(--serif); }
+  .cycle span.s { background: var(--accent-soft); color: #6A2208; padding: 16px 26px; border-radius: 40px; }
+  .cycle span.a { color: var(--muted); font-family: var(--sans); font-weight: 400; }
+
+  /* ---------- temperature ---------- */
+  .temp-ctl { display: flex; align-items: center; gap: 22px; margin: 0 0 18px; }
+  .temp-ctl input[type=range] { width: 340px; accent-color: var(--accent); }
+  .temp-ctl .val { font: 600 34px/1 var(--mono); color: var(--accent); min-width: 120px; }
+  .samples .s { margin-bottom: 34px; }
+  .samples .s .tag { margin-bottom: 9px; display: block; }
+  .samples .s .tag b { color: var(--accent); }
+  .samples .s pre { margin: 0; font: 24px/1.4 var(--mono); white-space: pre-wrap; background: var(--card); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 18px; color: #2E343C; }
+
+  /* ---------- pipeline ---------- */
+  .pipeline { display: grid; grid-template-columns: 1fr 64px 1fr 64px 1fr; align-items: stretch; }
+  .pipeline .bigarrow { display: flex; align-items: center; justify-content: center; }
+  .pipeline .card { padding: 40px 36px; }
+  .pipeline .card h3 { font-size: 38px; }
+  .pipeline .card p { font-size: 26px; }
+  .pipeline .out { margin-top: 22px; padding-top: 18px; border-top: 1px dashed var(--rule); font-size: 24px; color: var(--teal); font-weight: 650; }
+
+  /* ---------- notes ---------- */
+  aside.notes { display: none; }
+  #notes-panel { position: fixed; left: 0; right: 0; bottom: 0; max-height: 36vh; overflow: auto; background: rgba(14,15,18,.96); color: #E8E8E8; font: 18px/1.5 var(--sans); padding: 16px 28px 20px; border-top: 2px solid var(--accent); display: none; z-index: 10; }
+  #notes-panel.open { display: block; }
+  #notes-panel .hdr { display: flex; justify-content: space-between; color: #F29E74; font: 600 14px/1 var(--sans); letter-spacing: .1em; text-transform: uppercase; margin-bottom: 8px; }
+  #notes-panel ul { margin: 0; padding-left: 22px; }
+  #hint { position: fixed; right: 14px; bottom: 10px; color: #6B717B; font: 12px/1 var(--sans); z-index: 5; }
+
+  @media print {
+    html, body { background: none; overflow: visible; height: auto; }
+    @page { size: 1600px 900px; margin: 0; }
+    #stage { position: static; transform: none !important; width: 1600px; height: auto; }
+    .slide { display: block !important; position: relative; break-after: page; page-break-after: always; }
+    ol.steps li { opacity: 1 !important; }
+    .walk-hint, #notes-panel, #hint { display: none !important; }
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+
+<!-- ============ 1 · Title ============ -->
+<section class="slide title-slide" data-time="0:15">
+  <div class="stripe"><span>The</span><span> model</span><span> reads</span><span> tokens</span></div>
+  <div class="wrap">
+    <div class="kicker">AI Studies · Phase 2</div>
+    <h1>How LLMs work under the hood</h1>
+    <p class="sub">6 concepts · 4 Java experiments</p>
+  </div>
+  <div class="meta"><span>Deivid · Weeks 3 to 5</span><span>~10 minutes</span></div>
+  <aside class="notes"><ul>
+    <li>Phase 2: what happens inside an LLM.</li>
+    <li>For each idea I wrote a small Java program. Concept first, then the code.</li>
+  </ul></aside>
+</section>
+
+<!-- ============ 2 · Agenda ============ -->
+<section class="slide" data-time="0:25">
+  <div class="kicker">The question behind this phase</div>
+  <h2>Why does the model answer, fail and cost what it does?</h2>
+  <div class="fill" style="--top:250px"><div class="agenda">
+    <div class="item">
+      <svg width="76" height="76" viewBox="0 0 76 76"><rect x="2" y="24" width="30" height="28" rx="6" fill="#D3E6E3"/><rect x="36" y="24" width="38" height="28" rx="6" fill="#F3D9CC"/></svg>
+      <div><span class="n">01</span><h3>Tokens</h3><span class="exp">01-tokens</span></div>
+    </div>
+    <div class="item">
+      <svg width="76" height="76" viewBox="0 0 76 76"><line x1="8" y1="68" x2="66" y2="40" stroke="#1E6B66" stroke-width="5"/><line x1="8" y1="68" x2="58" y2="24" stroke="#1E6B66" stroke-width="5"/><line x1="8" y1="68" x2="10" y2="8" stroke="#C8471B" stroke-width="5"/></svg>
+      <div><span class="n">02</span><h3>Embeddings</h3><span class="exp">03-embeddings</span></div>
+    </div>
+    <div class="item">
+      <svg width="76" height="76" viewBox="0 0 76 76"><path d="M66 60 Q 38 0 10 60" fill="none" stroke="#C8471B" stroke-width="6"/><path d="M66 60 Q 52 30 38 60" fill="none" stroke="#C8471B" stroke-width="3" opacity=".5"/><circle cx="10" cy="64" r="5" fill="#1B1F24"/><circle cx="38" cy="64" r="5" fill="#1B1F24"/><circle cx="66" cy="64" r="5" fill="#1B1F24"/></svg>
+      <div><span class="n">03</span><h3>Attention</h3><span class="exp none">intuition</span></div>
+    </div>
+    <div class="item">
+      <svg width="76" height="76" viewBox="0 0 76 76"><rect x="4" y="10" width="68" height="12" rx="2" fill="#C8471B"/><rect x="4" y="30" width="40" height="12" rx="2" fill="#1E6B66"/><rect x="4" y="50" width="22" height="12" rx="2" fill="#1E6B66"/></svg>
+      <div><span class="n">04</span><h3>Next token</h3><span class="exp">02-bigram · 04-sampling</span></div>
+    </div>
+    <div class="item">
+      <svg width="76" height="76" viewBox="0 0 76 76"><rect x="4" y="50" width="20" height="20" rx="3" fill="#B5AE9F"/><rect x="28" y="30" width="20" height="40" rx="3" fill="#1E6B66"/><rect x="52" y="8" width="20" height="62" rx="3" fill="#C8471B"/></svg>
+      <div><span class="n">05</span><h3>Training</h3><span class="exp none">intuition</span></div>
+    </div>
+    <div class="item">
+      <svg width="76" height="76" viewBox="0 0 76 76"><path d="M38 6 L72 68 L4 68 Z" fill="#F3D9CC" stroke="#C8471B" stroke-width="4" stroke-linejoin="round"/><rect x="35" y="28" width="6" height="22" rx="2" fill="#C8471B"/><circle cx="38" cy="58" r="3.5" fill="#C8471B"/></svg>
+      <div><span class="n">06</span><h3>Limitations</h3><span class="exp">04-sampling</span></div>
+    </div>
+  </div></div>
+  <aside class="notes"><ul>
+    <li>One question: why does the model answer, fail and cost what it does?</li>
+    <li>Six concepts. Four have a Java experiment; attention and training are intuition only.</li>
+    <li>All plain Java 21, local model, no API key. The code is in the <code>code/</code> folder.</li>
+  </ul></aside>
+</section>
+
+<!-- ============ 3 · Tokens concept ============ -->
+<section class="slide" data-time="0:35">
+  <div class="kicker">01 · Tokens</div>
+  <h2>Models read tokens, not words</h2>
+  <div class="fill"><div class="row" style="align-items:center">
+    <div class="col" style="flex:1.2">
+      <span class="tag">English</span>
+      <div class="chips"><span class="chip">The</span><span class="chip"> payment</span><span class="chip"> service</span><span class="chip"> is</span><span class="chip"> down</span></div>
+      <span class="tag">Portuguese</span>
+      <div class="chips"><span class="chip">O</span><span class="chip"> servi</span><span class="chip">ço</span><span class="chip"> de</span><span class="chip"> pag</span><span class="chip">amento</span><span class="chip"> está</span></div>
+      <p class="note">Illustrative split. Each model has its own tokenizer.</p>
+    </div>
+    <div class="col">
+      <ul class="points">
+        <li><b>Price</b><span class="arrow-r">→</span>per token</li>
+        <li><b>Rate limits</b><span class="arrow-r">→</span>tokens / min</li>
+        <li><b>Context window</b><span class="arrow-r">→</span>token budget</li>
+      </ul>
+    </div>
+  </div></div>
+  <aside class="notes"><ul>
+    <li>The model never sees words: text is cut into tokens (whole words, pieces, punctuation).</li>
+    <li>Tokenizers are trained mostly on English, so other languages break into more pieces.</li>
+    <li>Everything is measured in tokens: price, rate limits, context window.</li>
+  </ul></aside>
+</section>
+
+<!-- ============ 4 · Tokens results ============ -->
+<section class="slide" data-time="0:35">
+  <div class="kicker">Experiment 01 · results</div>
+  <h2>Same meaning, different bill</h2>
+  <div class="row" style="align-items:flex-start">
+    <div class="col" style="flex:1.3">
+      <span class="tag">Characters per token · higher is cheaper</span>
+      <div class="hbars" style="margin-top:18px">
+        <div class="r"><span>English</span><div class="b" style="width:100%"></div><span class="v">5.6</span></div>
+        <div class="r"><span>Repeated word</span><div class="b" style="width:96%"></div><span class="v">5.4</span></div>
+        <div class="r"><span>Java code</span><div class="b" style="width:76%"></div><span class="v">4.3</span></div>
+        <div class="r"><span>Portuguese</span><div class="b warn" style="width:70%"></div><span class="v">3.9</span></div>
+        <div class="r"><span>JSON</span><div class="b warn" style="width:40%"></div><span class="v">2.2</span></div>
+      </div>
+      <p class="note" style="margin-top:14px">llama3.2 via Ollama · from <code class="inline">01-tokens/RESULTS.md</code></p>
+    </div>
+    <div class="col">
+      <div class="stat"><div class="big">+71%</div><p>tokens in Portuguese<br><span class="muted">14 → 24 for the same sentence</span></p></div>
+      <div class="stat"><div class="big">2.2</div><p>chars per token in JSON<br><span class="muted">quotes, braces and keys add up</span></p></div>
+    </div>
+  </div>
+  <aside class="notes"><ul>
+    <li>Same sentence: 14 tokens in English, 24 in Portuguese.</li>
+    <li>JSON is the most expensive per character: every quote, brace and key is a token.</li>
+    <li>Takeaway: the format and language you send is a cost decision.</li>
+  </ul></aside>
+</section>
+
+<!-- ============ 5 · Code: TokenCounter ============ -->
+<section class="slide codeslide" data-time="1:05">
+  <div class="kicker">Code walkthrough · 01</div>
+  <h2>How to count tokens with a local model</h2>
+  <div class="walk">
+<pre class="code"><span class="file"><span>code/TokenCounter.java</span><span>countTokens · lines 64–85</span></span>⟦1⟧private static int countTokens(HttpClient client, String text)
+⟦1⟧        throws Exception {
+⟦2⟧    // raw = true: no chat template adding extra tokens
+⟦2⟧    // num_predict = 1: stop right away, we only want the prompt
+⟦2⟧    String body = """
+⟦2⟧        {"model": "%s", "prompt": "%s", "raw": true,
+⟦2⟧         "stream": false, "options": {"num_predict": 1}}"""
+⟦2⟧        .formatted(MODEL, escapeJson(text));
+
+⟦3⟧    HttpRequest request = HttpRequest.newBuilder(
+⟦3⟧            URI.create(OLLAMA_URL + "/api/generate"))
+⟦3⟧        .header("content-type", "application/json")
+⟦3⟧        .POST(HttpRequest.BodyPublishers.ofString(body))
+⟦3⟧        .build();
+⟦3⟧    HttpResponse&lt;String&gt; response =
+⟦3⟧        client.send(request, HttpResponse.BodyHandlers.ofString());
+    // ... status check
+
+⟦4⟧    Matcher matcher = Pattern
+⟦4⟧        .compile("\"prompt_eval_count\"\\s*:\\s*(\\d+)")
+⟦4⟧        .matcher(response.body());
+⟦4⟧    return Integer.parseInt(matcher.group(1));
+}</pre>
+    <div style="flex:1">
+      <ol class="steps">
+        <li><span class="n">1</span><div>Text in, token count out</div></li>
+        <li><span class="n">2</span><div>Raw prompt, generate only 1 token<small>We only care about the input</small></div></li>
+        <li><span class="n">3</span><div>POST to Ollama on localhost<small>Plain <code class="inline">java.net.http</code>, no SDK</small></div></li>
+        <li><span class="n">4</span><div>Read <code class="inline">prompt_eval_count</code><small>= tokens the model read</small></div></li>
+      </ol>
+      <p class="walk-hint">Press → to step through</p>
+    </div>
+  </div>
+  <aside class="notes"><ul>
+    <li>Step 1: one method, a text goes in, a number comes out.</li>
+    <li>Step 2: two tricks. raw = true skips the chat template (it would add extra tokens). num_predict = 1 stops right away: we only care about reading the prompt.</li>
+    <li>Step 3: a normal HTTP POST with Java's built-in HttpClient to Ollama running locally. No SDK.</li>
+    <li>Step 4: Ollama answers with prompt_eval_count, exactly how many tokens it read. A regex pulls it out.</li>
+    <li>main() just calls this for 5 sample texts and divides characters by tokens.</li>
+  </ul></aside>
+</section>
+
+<!-- ============ 6 · Embeddings concept ============ -->
+<section class="slide" data-time="0:35">
+  <div class="kicker">02 · Embeddings</div>
+  <h2>Meaning becomes a direction</h2>
+  <div class="row" style="gap:40px; align-items:flex-start">
+    <div style="width:820px; flex:none">
+      <svg width="820" height="480" viewBox="0 0 820 480" role="img" aria-label="Two outage sentences point in a similar direction; the bakery sentence points far away">
+        <defs>
+          <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1E6B66"/></marker>
+          <marker id="ah2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#C8471B"/></marker>
+        </defs>
+        <line x1="60" y1="420" x2="800" y2="420" stroke="#D6CFBF" stroke-width="2"/>
+        <line x1="260" y1="455" x2="260" y2="20" stroke="#D6CFBF" stroke-width="2"/>
+        <line x1="260" y1="420" x2="532" y2="293" stroke="#1E6B66" stroke-width="5" marker-end="url(#ah)"/>
+        <line x1="260" y1="420" x2="490" y2="227" stroke="#1E6B66" stroke-width="5" marker-end="url(#ah)"/>
+        <line x1="260" y1="420" x2="148" y2="142" stroke="#C8471B" stroke-width="5" marker-end="url(#ah2)"/>
+        <path d="M341.6 382 A 90 90 0 0 0 328.9 362.1" fill="none" stroke="#1B1F24" stroke-width="2.5"/>
+        <path d="M314.4 394.6 A 60 60 0 0 0 237.5 364.4" fill="none" stroke="#C8471B" stroke-width="2" stroke-dasharray="5 5"/>
+        <g font-family="Iowan Old Style, Palatino, Georgia, serif" font-size="25">
+          <text x="545" y="300" fill="#1B1F24">“The server is down”</text>
+          <text x="500" y="215" fill="#1B1F24">“The API is not responding”</text>
+          <text x="30" y="122" fill="#C8471B">“I bought bread at the bakery”</text>
+        </g>
+        <g font-family="Inter, Segoe UI, Ubuntu, Arial, sans-serif" font-size="19">
+          <text x="360" y="410" fill="#1B1F24">small angle → similar</text>
+          <text x="228" y="405" text-anchor="end" fill="#C8471B">~90° → unrelated</text>
+          <text x="560" y="455" font-size="16" fill="#5D6571">384 dimensions, drawn in 2</text>
+        </g>
+      </svg>
+    </div>
+    <div class="col">
+      <ul class="points" style="font-size:31px">
+        <li>Text <span class="arrow-r">→</span> vector of numbers</li>
+        <li>Similar meaning <span class="arrow-r">→</span> similar direction</li>
+        <li>No shared words needed</li>
+        <li>Base of semantic search and <b>RAG</b></li>
+      </ul>
+    </div>
+  </div>
+  <aside class="notes"><ul>
+    <li>An embedding model turns a sentence into a list of numbers (a vector).</li>
+    <li>Sentences with similar meaning point in a similar direction, even with no words in common: "server is down" vs "API is not responding".</li>
+    <li>We compare directions with cosine similarity: 1 = same, 0 = unrelated.</li>
+    <li>This is the foundation of semantic search and RAG (Phase 5).</li>
+  </ul></aside>
+</section>
+
+<!-- ============ 7 · Code: Embeddings ============ -->
+<section class="slide codeslide" data-time="1:00">
+  <div class="kicker">Code walkthrough · 03</div>
+  <h2>Embed sentences and compare them</h2>
+  <div class="walk">
+<pre class="code"><span class="file"><span>code/EmbeddingSimilarity.java</span><span>lines 31–36, 51, 79–88</span></span>⟦1⟧EmbeddingModel model = new AllMiniLmL6V2EmbeddingModel();
+
+⟦2⟧List&lt;float[]&gt; vectors = new ArrayList&lt;&gt;();
+⟦2⟧for (String sentence : SENTENCES) {
+⟦2⟧    vectors.add(model.embed(sentence).content().vector());
+⟦2⟧}
+⋮
+⟦3⟧double score = cosineSimilarity(vectors.get(i), vectors.get(j));
+⋮
+/** 1 = same direction (same meaning), 0 = unrelated. */
+static double cosineSimilarity(float[] a, float[] b) {
+    double dot = 0, normA = 0, normB = 0;
+    for (int i = 0; i &lt; a.length; i++) {
+⟦4⟧        dot += a[i] * b[i];
+⟦5⟧        normA += a[i] * a[i];
+⟦5⟧        normB += b[i] * b[i];
+    }
+⟦5⟧    return dot / (Math.sqrt(normA) * Math.sqrt(normB));
+}</pre>
+    <div style="flex:1">
+      <ol class="steps">
+        <li><span class="n">1</span><div>Model runs inside the JVM<small>all-MiniLM-L6-v2 via LangChain4j</small></div></li>
+        <li><span class="n">2</span><div>Each sentence <span class="arrow-r">→</span> 384 numbers</div></li>
+        <li><span class="n">3</span><div>Compare every pair</div></li>
+        <li><span class="n">4</span><div>Dot product: same direction?</div></li>
+        <li><span class="n">5</span><div>Divide by the lengths<small>Only the angle is left</small></div></li>
+      </ol>
+      <p class="walk-hint">Press → to step through</p>
+    </div>
+  </div>
+  <aside class="notes"><ul>
+    <li>Step 1: the embedding model is a Maven dependency and runs in the JVM. No server, no API key.</li>
+    <li>Step 2: embed() turns each of the 10 sentences into a float array with 384 numbers.</li>
+    <li>Step 3: two nested loops compare every sentence with every other and keep the best match.</li>
+    <li>Step 4: the dot product. Multiply position by position and add up: big when both vectors point the same way.</li>
+    <li>Step 5: divide by the lengths so only the angle matters, not the size. That's cosine similarity, written by hand: 8 lines.</li>
+    <li>Expected: outage sentences match each other; "deploy on Friday" matches "release at the end of the week"; outage vs bakery is near 0.</li>
+  </ul></aside>
+</section>
+
+<!-- ============ 8 · Attention ============ -->
+<section class="slide" data-time="0:35">
+  <div class="kicker">03 · Attention</div>
+  <h2>Each token looks back at the others</h2>
+  <svg width="1400" height="330" viewBox="0 0 1400 330" role="img" aria-label="Attention arcs from the word it back to earlier words; the thickest arc goes to server">
+    <path d="M790 240 Q 520 -40 250 240" fill="none" stroke="#C8471B" stroke-width="12" stroke-linecap="round" opacity=".95"/>
+    <path d="M790 240 Q 610 70 430 240" fill="none" stroke="#C8471B" stroke-width="5" stroke-linecap="round" opacity=".7"/>
+    <path d="M790 240 Q 705 140 620 240" fill="none" stroke="#C8471B" stroke-width="3" stroke-linecap="round" opacity=".5"/>
+    <path d="M790 240 Q 440 -110 90 240" fill="none" stroke="#C8471B" stroke-width="2" stroke-linecap="round" opacity=".35"/>
+    <g font-family="JetBrains Mono, Fira Code, Menlo, Consolas, monospace" font-size="32" text-anchor="middle">
+      <text x="90" y="285" fill="#1B1F24">The</text>
+      <text x="250" y="285" fill="#C8471B" font-weight="700">server</text>
+      <text x="430" y="285" fill="#1B1F24">crashed</text>
+      <text x="620" y="285" fill="#1B1F24">because</text>
+      <text x="790" y="285" fill="#1B1F24" font-weight="700">it</text>
+      <text x="920" y="285" fill="#B5AE9F">ran</text>
+      <text x="1040" y="285" fill="#B5AE9F">out</text>
+      <text x="1150" y="285" fill="#B5AE9F">of</text>
+      <text x="1290" y="285" fill="#B5AE9F">memory</text>
+    </g>
+    <rect x="745" y="250" width="90" height="50" rx="8" fill="none" stroke="#1B1F24" stroke-width="2"/>
+    <text x="790" y="325" text-anchor="middle" font-family="Inter, Segoe UI, Ubuntu, Arial, sans-serif" font-size="18" fill="#5D6571">current token</text>
+    <text x="1110" y="325" text-anchor="middle" font-family="Inter, Segoe UI, Ubuntu, Arial, sans-serif" font-size="18" fill="#9A9384">not written yet</text>
+  </svg>
+  <div class="row" style="margin-top:40px; gap:48px; align-items:flex-start">
+    <ul class="points col" style="font-size:31px"><li><b>“it”</b> <span class="arrow-r">→</span> mostly <b class="em">“server”</b></li><li>Only looks back, never ahead</li></ul>
+    <ul class="points col" style="font-size:31px"><li>Bigram: <b>1</b> character back</li><li>Transformer: <b>thousands</b> of tokens, many layers</li></ul>
+  </div>
+  <aside class="notes"><ul>
+    <li>Intuition only. While processing "it", every earlier token gets a weight. "server" wins, so the model knows what "it" refers to. (Weights are illustrative.)</li>
+    <li>It only looks at what came before.</li>
+    <li>Compare with the bigram model coming next: it looks 1 character back. A transformer looks at thousands of tokens, through many layers.</li>
+  </ul></aside>
+</section>
+
+<!-- ============ 9 · Next-token loop ============ -->
+<section class="slide" data-time="0:30">
+  <div class="kicker">04 · Next-token prediction</div>
+  <h2>One token at a time, by probability</h2>
+  <div class="fill"><div class="loop">
+    <div class="box" style="width:330px"><span class="tag">Context</span><p style="font:28px/1.4 var(--mono); margin-top:12px">The payment service is</p></div>
+    <span class="bigarrow">→</span>
+    <div class="box dark" style="width:190px">Model</div>
+    <span class="bigarrow">→</span>
+    <div class="box dist">
+      <span class="tag">Next-token probabilities</span>
+      <div class="r pick"><code>␣down</code><div class="b" style="width:100%"></div><span>46%</span></div>
+      <div class="r"><code>␣slow</code><div class="b" style="width:39%"></div><span>18%</span></div>
+      <div class="r"><code>␣running</code><div class="b" style="width:30%"></div><span>14%</span></div>
+      <div class="r"><code>␣unavail…</code><div class="b" style="width:20%"></div><span>9%</span></div>
+      <div class="r"><code>other</code><div class="b" style="width:28%; background:#B5AE9F"></div><span>13%</span></div>
+    </div>
+  </div>
+  <div class="cycle"><span class="s">sample</span><span class="a">→</span><span class="s">append</span><span class="a">→</span><span class="s">repeat</span><span class="a" style="font-size:22px; margin-left:20px">until a stop token · illustrative numbers</span></div></div>
+  <aside class="notes"><ul>
+    <li>The model doesn't write an answer: it predicts one token, as a probability over every possible token.</li>
+    <li>Pick one, append it, run again. A long answer is this loop thousands of times.</li>
+    <li>Temperature and top-p decide how we pick. Let's see it in code.</li>
+  </ul></aside>
+</section>
+
+<!-- ============ 10 · Code: Bigram ============ -->
+<section class="slide codeslide" data-time="1:15">
+  <div class="kicker">Code walkthrough · 02</div>
+  <h2>The smallest language model: train and sample</h2>
+  <div class="walk">
+<pre class="code" style="font-size:16px; line-height:1.4"><span class="file"><span>code/BigramModel.java</span><span>train · sample · lines 63–103</span></span>void train(String text) {
+⟦1⟧    for (int i = 0; i &lt; text.length() - 1; i++) {
+⟦1⟧        char current = text.charAt(i);
+⟦1⟧        char next = text.charAt(i + 1);
+⟦2⟧        counts.computeIfAbsent(current, k -&gt; new HashMap&lt;&gt;())
+⟦2⟧              .merge(next, 1, Integer::sum);
+    }
+}
+⋮
+private char sample(Map&lt;Character, Integer&gt; next, double temperature) {
+    Map&lt;Character, Double&gt; weights = new HashMap&lt;&gt;();
+    double total = 0;
+    for (Map.Entry&lt;Character, Integer&gt; entry : next.entrySet()) {
+⟦3⟧        double weight = Math.pow(entry.getValue(), 1.0 / temperature);
+        weights.put(entry.getKey(), weight);
+        total += weight;
+    }
+⟦4⟧    double target = random.nextDouble() * total;
+⟦4⟧    for (Map.Entry&lt;Character, Double&gt; entry : weights.entrySet()) {
+⟦4⟧        target -= entry.getValue();
+⟦4⟧        if (target &lt;= 0) return entry.getKey();
+⟦4⟧    }
+    return next.keySet().iterator().next();
+}</pre>
+    <div style="flex:1">
+      <ol class="steps">
+        <li><span class="n">1</span><div>Walk the text in pairs<small><code class="inline">t</code> → <code class="inline">h</code>, <code class="inline">h</code> → <code class="inline">e</code> …</small></div></li>
+        <li><span class="n">2</span><div>Training = counting<small>Map of maps: counts[current][next]++</small></div></li>
+        <li><span class="n">3</span><div>Temperature: count<sup>1/T</sup></div></li>
+        <li><span class="n">4</span><div>Weighted random pick<small>Repeat 300× = generated text</small></div></li>
+      </ol>
+      <p class="walk-hint">Press → to step through</p>
+    </div>
+  </div>
+  <aside class="notes"><ul>
+    <li>Step 1: read the training text two characters at a time: current and next.</li>
+    <li>Step 2: training is just counting, in a map of maps. That's the whole "model". On my README it learned q → u 89% of the time.</li>
+    <li>Step 3: temperature is one line: raise each count to the power 1/T. Low T exaggerates the winner, high T flattens.</li>
+    <li>Step 4: weighted random pick. Roll a number up to the total, subtract weights until it runs out. generate() calls this 300 times.</li>
+    <li>An LLM replaces the counting table with a neural network, but the generation loop is the same.</li>
+  </ul></aside>
+</section>
+
+<!-- ============ 11 · Temperature ============ -->
+<section class="slide" data-time="0:40">
+  <div class="kicker">Temperature</div>
+  <h2>Temperature reshapes the odds</h2>
+  <div class="row" style="gap:60px; align-items:flex-start">
+    <div style="width:600px; flex:none">
+      <div class="temp-ctl">
+        <span class="tag">T</span>
+        <input type="range" id="temp" min="0.1" max="3" step="0.1" value="1" aria-label="Temperature">
+        <span class="val" id="temp-val">1.0</span>
+      </div>
+      <div class="dist" id="temp-dist" style="width:600px"></div>
+      <p class="note" style="margin-top:10px">Next char after <code class="inline">t</code> · weight = count<sup>1/T</sup> · illustrative counts</p>
+    </div>
+    <div class="col samples">
+      <span class="tag" style="display:block; margin-bottom:16px">Real bigram output</span>
+      <div class="s"><span class="tag"><b>T = 0.2</b> · stuck</span><pre>the ang ang the the the t arere athe an the</pre></div>
+      <div class="s"><span class="tag"><b>T = 1.0</b> · word-like</span><pre>thonsy acar.ampudd s athr laconinghellag</pre></div>
+      <div class="s"><span class="tag"><b>T = 2.0</b> · noise</span><pre>tic, wodefasuscabld by'swisendod, isinch</pre></div>
+    </div>
+  </div>
+  <aside class="notes"><ul>
+    <li>[Drag the slider.] Low T: the top option takes everything. High T: bars flatten, rare options get a chance.</li>
+    <li>Real output from the bigram: 0.2 repeats "the the the", 1.0 makes word-like chunks, 2.0 is noise.</li>
+    <li>Top-p is the other knob: only sample from the top tokens that add up to p, cutting the long tail.</li>
+  </ul></aside>
+</section>
+
+<!-- ============ 12 · Code: Sampling ============ -->
+<section class="slide codeslide" data-time="1:00">
+  <div class="kicker">Code walkthrough · 04</div>
+  <h2>Same idea with a real LLM</h2>
+  <div class="walk">
+<pre class="code"><span class="file"><span>code/SamplingExperiment.java</span><span>lines 24–31, 44–46, 54–55, 66–70</span></span>⟦1⟧private static final String TEMPERATURE_PROMPT =
+⟦1⟧    "Suggest a name for a Java library that parses log files. "
+⟦1⟧  + "Answer with the name only.";
+⋮
+⟦2⟧for (int run = 1; run &lt;= RUNS; run++) {
+⟦2⟧    String cold = ask(client, TEMPERATURE_PROMPT, 0.0);
+⟦2⟧    String hot = ask(client, TEMPERATURE_PROMPT, 1.0);
+⟦2⟧}
+⋮
+⟦3⟧private static String ask(HttpClient client, String prompt,
+⟦3⟧                          double temperature) throws Exception {
+⟦3⟧    String body = """
+⟦3⟧        {"model": "%s", "prompt": "%s", "stream": false,
+⟦3⟧         "options": {"temperature": %s, "num_predict": 300}}"""
+⟦3⟧        .formatted(MODEL, escapeJson(prompt), temperature);
+⋮
+⟦4⟧// Each question is about something that does not exist.
+⟦4⟧"What does the method java.util.List.shuffleInPlace() return?"
+⟦4⟧"Which annotation was added in Spring Boot 2.9 ..."
+⟦4⟧"Summarize the paper 'Recursive Gradient Folding ...' (2019)"
+⋮
+⟦4⟧String answer = ask(client, prompt, 0.0);</pre>
+    <div style="flex:1">
+      <ol class="steps">
+        <li><span class="n">1</span><div>One creative prompt</div></li>
+        <li><span class="n">2</span><div>5 runs at T = 0, 5 at T = 1<small>T = 0 repeats · T = 1 varies</small></div></li>
+        <li><span class="n">3</span><div>Temperature is just a request option</div></li>
+        <li><span class="n">4</span><div>Ask about things that don’t exist<small>Does it admit it, or invent?</small></div></li>
+      </ol>
+      <p class="walk-hint">Press → to step through</p>
+    </div>
+  </div>
+  <aside class="notes"><ul>
+    <li>Step 1: a prompt with many valid answers: name a log parsing library.</li>
+    <li>Step 2: same prompt 5 times at temperature 0 and 5 times at 1. At 0 it should repeat itself; at 1 it should vary.</li>
+    <li>Step 3: temperature is only a field in the request JSON. Same HTTP call as experiment 1.</li>
+    <li>Step 4: the hallucination test. A Java method, a Spring Boot version and a paper that don't exist, asked at temperature 0. Small models tend to answer confidently anyway.</li>
+    <li>Rule of thumb: low T for JSON, extraction, classification; higher T for names and ideas.</li>
+  </ul></aside>
+</section>
+
+<!-- ============ 13 · Training ============ -->
+<section class="slide" data-time="0:30">
+  <div class="kicker">05 · Training</div>
+  <h2>From text predictor to assistant</h2>
+  <div class="fill"><div class="pipeline">
+    <div class="card"><span class="num">STAGE 1</span><h3>Pre-training</h3><p>Next token on internet-scale text</p><div class="out">→ document completer</div></div>
+    <div class="bigarrow">→</div>
+    <div class="card"><span class="num">STAGE 2</span><h3>Instruction tuning</h3><p>Examples of requests + good answers</p><div class="out">→ follows instructions</div></div>
+    <div class="bigarrow">→</div>
+    <div class="card"><span class="num">STAGE 3</span><h3>Alignment</h3><p>RLHF · Constitutional AI</p><div class="out">→ helpful and safe</div></div>
+  </div>
+  <p style="margin-top:48px; font-size:30px">Training: once, at the lab, expensive. <span class="muted">Us:</span> <b>inference</b>.</p></div>
+  <aside class="notes"><ul>
+    <li>Pre-training: the same next-token game on a huge amount of text. Result just continues documents. Most of the cost.</li>
+    <li>Instruction tuning: fine-tune on request/answer examples so it answers questions.</li>
+    <li>Alignment: RLHF (people rank answers) and Constitutional AI (trained against written principles).</li>
+    <li>All done once by the lab. We only do inference.</li>
+  </ul></aside>
+</section>
+
+<!-- ============ 14 · Limitations ============ -->
+<section class="slide" data-time="0:35">
+  <div class="kicker">06 · Limitations</div>
+  <h2>Plausible text, not true text</h2>
+  <div class="fill"><div class="cards lim" style="grid-template-columns: repeat(3, 1fr)">
+    <div class="card">
+      <svg width="72" height="72" viewBox="0 0 72 72"><circle cx="36" cy="36" r="30" fill="none" stroke="#C8471B" stroke-width="5"/><line x1="15" y1="57" x2="57" y2="15" stroke="#C8471B" stroke-width="5"/></svg>
+      <h3>No memory</h3><p>Each call starts from zero. Chats resend the whole history.</p>
+    </div>
+    <div class="card">
+      <svg width="72" height="72" viewBox="0 0 72 72"><path d="M8 10 H64 V48 H30 L16 62 V48 H8 Z" fill="#F3D9CC" stroke="#C8471B" stroke-width="4" stroke-linejoin="round"/><text x="36" y="40" text-anchor="middle" font-family="Georgia, serif" font-size="30" font-weight="700" fill="#C8471B">?</text></svg>
+      <h3>Hallucination</h3><p>Predicts what sounds right, not what is right.</p>
+    </div>
+    <div class="card">
+      <svg width="72" height="72" viewBox="0 0 72 72"><rect x="6" y="12" width="60" height="54" rx="6" fill="#F3D9CC" stroke="#C8471B" stroke-width="4"/><line x1="6" y1="28" x2="66" y2="28" stroke="#C8471B" stroke-width="4"/><line x1="22" y1="4" x2="22" y2="18" stroke="#C8471B" stroke-width="4"/><line x1="50" y1="4" x2="50" y2="18" stroke="#C8471B" stroke-width="4"/></svg>
+      <h3>Knowledge cutoff</h3><p>Frozen at training time. New facts come via prompt, tools or RAG.</p>
+    </div>
+  </div></div>
+  <aside class="notes"><ul>
+    <li>All three follow from the same fact: the model only continues the text it was given.</li>
+    <li>No memory: each request is independent; chat apps resend the conversation (and pay the tokens).</li>
+    <li>Hallucination: like the experiment-04 questions. It predicts plausible text, not true text.</li>
+    <li>Cutoff: frozen at training time; recent facts must come in through the prompt, tools or RAG.</li>
+  </ul></aside>
+</section>
+
+<!-- ============ 15 · Takeaways ============ -->
+<section class="slide" data-time="0:20">
+  <div class="kicker">Takeaways</div>
+  <h2>What changes in my day-to-day</h2>
+  <div class="fill"><div class="row" style="gap:64px; align-items:center">
+    <div class="col" style="flex:1.4">
+      <ul class="points" style="font-size:44px; line-height:1.2">
+        <li><b>Cost</b> is tokens</li>
+        <li><b>Meaning</b> is vectors</li>
+        <li><b>Output</b> is sampling</li>
+        <li><b>Plausible</b> is not true</li>
+      </ul>
+    </div>
+    <div class="col">
+      <div class="card" style="background:var(--ink); border-color:var(--ink)">
+        <span class="num" style="color:#F29E74">NEXT · PHASE 3</span>
+        <h3 style="color:#F5F2EA">Using LLMs as an engineer</h3>
+        <p style="color:#C9CDD3">Messages API · structured output · tool use</p>
+      </div>
+      <p style="margin-top:44px; font:600 48px/1 var(--serif)">Questions?</p>
+    </div>
+  </div></div>
+  <aside class="notes"><ul>
+    <li>Cost is tokens: measure them, choose formats.</li>
+    <li>Meaning is vectors: search by meaning, not keywords.</li>
+    <li>Output is sampling: choose temperature on purpose.</li>
+    <li>Plausible is not true: ground and verify.</li>
+    <li>Next: Phase 3, calling the model through the API. Thanks, questions?</li>
+  </ul></aside>
+</section>
+
+</div>
+
+<div id="notes-panel"><div class="hdr"><span id="notes-title">Notes</span><span id="notes-clock"></span></div><div id="notes-body"></div></div>
+<div id="hint">← → navigate · N notes · F fullscreen</div>
+
+<script>
+(function () {
+  // ---------- Java highlighter + step markers ----------
+  var KW = /^(public|private|protected|static|final|void|double|float|int|char|boolean|long|new|return|for|while|if|else|class|record|var|throws|import|this|null|true|false|break|continue)$/;
+  var RE = /(\/\/[^\n]*|\/\*\*?[\s\S]*?\*\/)|("""[\s\S]*?"""|"(?:[^"\\\n]|\\.)*"|'(?:[^'\\]|\\.)')|(@\w+)|\b(\d+(?:\.\d+)?)\b|\b([A-Za-z_]\w*)\b/g;
+  function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+  function highlight(pre) {
+    var file = pre.querySelector(".file");
+    var fileHtml = file ? file.outerHTML : "";
+    if (file) file.remove();
+    var rawLines = pre.textContent.split("\n");
+    var stepOf = rawLines.map(function (l) { var m = l.match(/^⟦(\d+)⟧/); return m ? +m[1] : 0; });
+    var src = rawLines.map(function (l) { return l.replace(/^⟦\d+⟧/, ""); }).join("\n");
+    var pieces = [], last = 0, m;
+    RE.lastIndex = 0;
+    while ((m = RE.exec(src))) {
+      if (m.index > last) pieces.push([src.slice(last, m.index), ""]);
+      var cls = m[1] ? "t-com" : m[2] ? "t-str" : m[3] ? "t-ann" : m[4] ? "t-num" :
+        (KW.test(m[5]) ? "t-kw" : (/^[A-Z]/.test(m[5]) ? "t-type" : ""));
+      pieces.push([m[0], cls]);
+      last = RE.lastIndex;
+    }
+    if (last < src.length) pieces.push([src.slice(last), ""]);
+    var lines = [""];
+    pieces.forEach(function (p) {
+      p[0].split("\n").forEach(function (part, i) {
+        if (i > 0) lines.push("");
+        if (part) lines[lines.length - 1] += p[1] ? '<span class="' + p[1] + '">' + esc(part) + "</span>" : esc(part);
+      });
+    });
+    var seen = {};
+    pre.innerHTML = fileHtml + lines.map(function (l, i) {
+      var st = stepOf[i], g = "";
+      if (st && !seen[st]) { seen[st] = true; g = "<b>" + st + "</b>"; }
+      var gap = rawLines[i].trim() === "⋮";
+      return '<span class="ln' + (gap ? " gap" : "") + '" data-step="' + st + '"><span class="g">' + g + "</span>" + (l || " ") + "</span>";
+    }).join("");
+  }
+  document.querySelectorAll("pre.code").forEach(highlight);
+
+  // ---------- deck ----------
+  var stage = document.getElementById("stage");
+  var slides = Array.prototype.slice.call(document.querySelectorAll(".slide"));
+  var total = slides.length;
+  slides.forEach(function (s, i) {
+    if (s.classList.contains("title-slide")) return;
+    var f = document.createElement("div");
+    f.className = "footer";
+    f.innerHTML = "<span>Phase 2 · How LLMs work under the hood</span><span>" + (i + 1) + " / " + total + "</span>";
+    s.appendChild(f);
+  });
+
+  function fit() {
+    var s = Math.min(window.innerWidth / 1600, window.innerHeight / 900);
+    stage.style.transform = "scale(" + s + ") translate(-50%, -50%)";
+  }
+  window.addEventListener("resize", fit);
+  fit();
+
+  var current = 0, step = -1, started = null;
+  function stepCount(s) { return s.querySelectorAll("ol.steps li").length; }
+  function renderSteps() {
+    var s = slides[current];
+    var pre = s.querySelector("pre.code");
+    var items = s.querySelectorAll("ol.steps li");
+    if (!items.length) return;
+    items.forEach(function (li, i) {
+      li.classList.toggle("active", i === step);
+      li.classList.toggle("done", i < step);
+    });
+    if (pre) {
+      pre.classList.toggle("stepping", step >= 0);
+      pre.querySelectorAll(".ln").forEach(function (ln) { ln.classList.toggle("hl", +ln.dataset.step === step + 1); });
+    }
+  }
+  function show(i, fromEnd) {
+    current = Math.max(0, Math.min(total - 1, i));
+    step = fromEnd ? stepCount(slides[current]) - 1 : -1;
+    slides.forEach(function (s, j) { s.classList.toggle("active", j === current); });
+    renderSteps();
+    try { history.replaceState(null, "", "#" + (current + 1)); } catch (e) {}
+    var n = slides[current].querySelector("aside.notes");
+    document.getElementById("notes-body").innerHTML = n ? n.innerHTML : "";
+    document.getElementById("notes-title").textContent = "Slide " + (current + 1) + " / " + total + " · target " + (slides[current].dataset.time || "");
+  }
+  function next() {
+    if (step < stepCount(slides[current]) - 1) { step++; renderSteps(); }
+    else if (current < total - 1) show(current + 1);
+  }
+  function prev() {
+    if (step >= 0) { step--; renderSteps(); }
+    else if (current > 0) show(current - 1, true);
+  }
+  var start = parseInt((location.hash || "").slice(1), 10);
+  show(isNaN(start) ? 0 : start - 1);
+
+  document.addEventListener("keydown", function (e) {
+    if (e.target && e.target.tagName === "INPUT") return;
+    if (!started) started = Date.now();
+    var k = e.key;
+    if (k === "ArrowRight" || k === "PageDown" || k === " " || k === "Enter" || k === "ArrowDown") { next(); e.preventDefault(); }
+    else if (k === "ArrowLeft" || k === "PageUp" || k === "Backspace" || k === "ArrowUp") { prev(); e.preventDefault(); }
+    else if (k === "Home") show(0);
+    else if (k === "End") show(total - 1);
+    else if (k === "n" || k === "N") document.getElementById("notes-panel").classList.toggle("open");
+    else if (k === "f" || k === "F") {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
+      else document.exitFullscreen && document.exitFullscreen();
+    }
+  });
+
+  setInterval(function () {
+    var el = document.getElementById("notes-clock");
+    if (!started) { el.textContent = "timer starts on first key"; return; }
+    var s = Math.floor((Date.now() - started) / 1000);
+    el.textContent = "elapsed " + Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0") + " / 10:00";
+  }, 500);
+
+  // ---------- temperature widget ----------
+  var chars = [["h", 24], ["e", 14], ["space", 12], ["i", 10], ["o", 9], ["a", 7], ["r", 6], ["s", 5], ["u", 4], ["y", 3]];
+  var dist = document.getElementById("temp-dist");
+  var input = document.getElementById("temp");
+  var label = document.getElementById("temp-val");
+  function render() {
+    var T = parseFloat(input.value);
+    label.textContent = T.toFixed(1);
+    var w = chars.map(function (c) { return Math.pow(c[1], 1 / T); });
+    var sum = w.reduce(function (a, b) { return a + b; }, 0);
+    var p = w.map(function (x) { return x / sum; });
+    var max = Math.max.apply(null, p);
+    dist.innerHTML = chars.map(function (c, i) {
+      return '<div class="r' + (i === 0 ? " pick" : "") + '" style="grid-template-columns:84px 1fr 74px; margin:11px 0">' +
+        "<code>" + c[0] + '</code><div class="b" style="width:' + (100 * p[i] / max).toFixed(1) + '%; transition: width .15s"></div><span>' +
+        (100 * p[i]).toFixed(0) + "%</span></div>";
+    }).join("");
+  }
+  input.addEventListener("input", render);
+  render();
+})();
+</script>
+</body>
+</html>
