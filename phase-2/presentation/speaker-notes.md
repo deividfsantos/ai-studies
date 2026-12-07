@@ -1,6 +1,6 @@
 # How LLMs work under the hood — Speaker notes
 
-About 8:30, 15 slides. Short talking points per slide; the full script is in `SCRIPT.md` (English) and `SCRIPT-pt-BR.md` (Portuguese).
+About 8:40, 15 slides. Short talking points per slide; the full script is in `SCRIPT.md` (English) and `SCRIPT-pt-BR.md` (Portuguese).
 Times are per slide; the running total is in brackets. On the code slides, each point matches a numbered step on the slide.
 
 ## 1. How LLMs work under the hood
@@ -92,17 +92,17 @@ Times are per slide; the running total is in brackets. On the code slides, each 
 
 ## 11. The smallest language model: train and sample
 
-*0:55 · [6:25]*
+*1:05 · [6:35]*
 
 - Step 1: read the training text two characters at a time: current and next.
-- Step 2: training is just counting, in a map of maps. That's the whole "model". Trained on a README file, it learned q → u 89% of the time.
+- Step 2: training is just counting, in a map of maps. Example on the right: trained on "the theme", the whole model is this small map (after t comes h twice; after e comes a space once and m once). On a README file it learned q → u 89% of the time.
 - Step 3: temperature is one line: raise each count to the power 1/T. Low T exaggerates the winner, high T flattens.
 - Step 4: weighted random pick. Roll a number up to the total, subtract weights until it runs out. generate() calls this 300 times.
 - An LLM replaces the counting table with a neural network, but the generation loop is the same.
 
 ## 12. How random is the next pick?
 
-*0:40 · [7:05]*
+*0:40 · [7:15]*
 
 - Temperature is a number that controls how random the next pick is. Before picking, the probabilities are reshaped.
 - Low (0.2): the favorite takes almost everything. The bigram gets stuck repeating "the the the".
@@ -112,7 +112,7 @@ Times are per slide; the running total is in brackets. On the code slides, each 
 
 ## 13. Same idea with a real LLM
 
-*0:30 · [7:35]*
+*0:30 · [7:45]*
 
 - Step 1: a prompt with many valid answers: name a log parsing library.
 - Step 2: same prompt 5 times at temperature 0 and 5 times at 1. At 0 it should repeat itself; at 1 it should vary.
@@ -120,7 +120,7 @@ Times are per slide; the running total is in brackets. On the code slides, each 
 
 ## 14. From text predictor to assistant
 
-*0:35 · [8:10]*
+*0:35 · [8:20]*
 
 - Training adjusts the model a tiny bit at a time, with huge amounts of examples, so it makes fewer mistakes.
 - Pre-training: the next-token game on a huge amount of text. Most of the cost. The result only continues text.
@@ -130,7 +130,7 @@ Times are per slide; the running total is in brackets. On the code slides, each 
 
 ## 15. What changes in my day-to-day
 
-*0:20 · [8:30]*
+*0:20 · [8:40]*
 
 - Cost is tokens: measure them, choose formats.
 - Meaning is vectors: search by meaning, not keywords.

@@ -1,6 +1,6 @@
 # How LLMs work under the hood — What to say on each slide
 
-A full script for the talk, written to be spoken. It runs about 8 minutes 30 seconds at a normal speaking pace, which leaves time for questions inside 10 minutes. If you speak slowly, use the cuts at the end.
+A full script for the talk, written to be spoken. It runs about 8 minutes 40 seconds at a normal speaking pace, which leaves time for questions inside 10 minutes. If you speak slowly, use the cuts at the end.
 
 - **[→]** means go to the next slide.
 - On the code slides, the steps are numbered on the code and in the list on the right. **(step N)** shows which numbered part you're talking about, so you can point at it.
@@ -179,7 +179,7 @@ A full script for the talk, written to be spoken. It runs about 8 minutes 30 sec
 
 ## 11. Code walkthrough: the bigram model
 
-*0:55 · [6:25]*
+*1:05 · [6:35]*
 
 > This is the smallest possible language model: a bigram model. It predicts the next character using only the current one.
 
@@ -189,7 +189,9 @@ A full script for the talk, written to be spoken. It runs about 8 minutes 30 sec
 
 **(step 2)**
 
-> And training is just counting, in a map of maps. Trained on a README file, it learned that after "q" comes "u" 89% of the time.
+> And training is just counting, in a map of maps. Look at the example on the right: trained on just "the theme", the whole model is this small map. After "t" comes "h" twice; after "e" comes a space once and "m" once.
+>
+> Trained on a README file, it learned that after "q" comes "u" 89% of the time.
 
 **(step 3)**
 
@@ -207,7 +209,7 @@ A full script for the talk, written to be spoken. It runs about 8 minutes 30 sec
 
 ## 12. How random is the next pick?
 
-*0:40 · [7:05]*
+*0:40 · [7:15]*
 
 > So what is temperature? It's a number that controls how random the next pick is. Before picking, it reshapes the probabilities.
 >
@@ -225,7 +227,7 @@ A full script for the talk, written to be spoken. It runs about 8 minutes 30 sec
 
 ## 13. Code walkthrough: a real LLM
 
-*0:30 · [7:35]*
+*0:30 · [7:45]*
 
 > Here's the same idea with a real model, Llama 3.2.
 
@@ -247,7 +249,7 @@ A full script for the talk, written to be spoken. It runs about 8 minutes 30 sec
 
 ## 14. From text predictor to assistant
 
-*0:35 · [8:10]*
+*0:35 · [8:20]*
 
 > Training means adjusting the model a tiny bit at a time, with huge amounts of examples, so it makes fewer mistakes. It happens in three stages.
 >
@@ -265,7 +267,7 @@ A full script for the talk, written to be spoken. It runs about 8 minutes 30 sec
 
 ## 15. What changes in my day-to-day
 
-*0:20 · [8:30]*
+*0:20 · [8:40]*
 
 > To finish: cost is tokens. Meaning is vectors. And output is sampling.
 >

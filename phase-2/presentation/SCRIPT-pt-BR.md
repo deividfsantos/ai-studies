@@ -2,7 +2,7 @@
 
 Tradução de `SCRIPT.md`. Os slides estão em inglês, então as frases de exemplo que aparecem na tela continuam em inglês.
 
-Roteiro completo da apresentação, escrito para ser falado. Leva cerca de 8 minutos e 30 segundos num ritmo normal de fala, o que deixa tempo para perguntas dentro dos 10 minutos. Se você fala devagar, use os cortes do final.
+Roteiro completo da apresentação, escrito para ser falado. Leva cerca de 8 minutos e 40 segundos num ritmo normal de fala, o que deixa tempo para perguntas dentro dos 10 minutos. Se você fala devagar, use os cortes do final.
 
 - **[→]** significa ir para o próximo slide.
 - Nos slides de código, os passos estão numerados no código e na lista à direita. **(passo N)** mostra de qual parte numerada você está falando, para você apontar para ela.
@@ -181,7 +181,7 @@ Roteiro completo da apresentação, escrito para ser falado. Leva cerca de 8 min
 
 ## 11. Explicando o código: o modelo bigrama
 
-*0:55 · [6:25]*
+*1:05 · [6:35]*
 
 > Este é o menor modelo de linguagem possível: um modelo bigrama. Ele prevê o próximo caractere usando só o caractere atual.
 
@@ -191,7 +191,9 @@ Roteiro completo da apresentação, escrito para ser falado. Leva cerca de 8 min
 
 **(passo 2)**
 
-> E o treinamento é só contar, num mapa de mapas. Treinado com um arquivo README, ele aprendeu que depois de "q" vem "u" 89% das vezes.
+> E o treinamento é só contar, num mapa de mapas. Vejam o exemplo à direita: treinado só com "the theme", o modelo inteiro é este mapa pequeno. Depois de "t" vem "h" duas vezes; depois de "e" vem um espaço uma vez e "m" uma vez.
+>
+> Treinado com um arquivo README, ele aprendeu que depois de "q" vem "u" 89% das vezes.
 
 **(passo 3)**
 
@@ -209,7 +211,7 @@ Roteiro completo da apresentação, escrito para ser falado. Leva cerca de 8 min
 
 ## 12. Quão aleatória é a próxima escolha?
 
-*0:40 · [7:05]*
+*0:40 · [7:15]*
 
 > Então o que é temperatura? É um número que controla o quanto a próxima escolha é aleatória. Antes de escolher, ela reajusta as probabilidades.
 >
@@ -227,7 +229,7 @@ Roteiro completo da apresentação, escrito para ser falado. Leva cerca de 8 min
 
 ## 13. Explicando o código: um LLM de verdade
 
-*0:30 · [7:35]*
+*0:30 · [7:45]*
 
 > Esta é a mesma ideia com um modelo de verdade, o Llama 3.2.
 
@@ -249,7 +251,7 @@ Roteiro completo da apresentação, escrito para ser falado. Leva cerca de 8 min
 
 ## 14. De previsor de texto a assistente
 
-*0:35 · [8:10]*
+*0:35 · [8:20]*
 
 > Treinar significa ajustar o modelo um pouquinho de cada vez, com uma quantidade enorme de exemplos, para ele errar menos. Isso acontece em três etapas.
 >
@@ -267,7 +269,7 @@ Roteiro completo da apresentação, escrito para ser falado. Leva cerca de 8 min
 
 ## 15. O que muda no meu dia a dia
 
-*0:20 · [8:30]*
+*0:20 · [8:40]*
 
 > Para fechar: custo é token. Significado é vetor. E resposta é sorteio.
 >
