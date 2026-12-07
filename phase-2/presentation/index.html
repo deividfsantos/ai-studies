@@ -211,7 +211,7 @@
     <h1>How LLMs work</h1>
     <p class="sub">6 concepts · 4 Java experiments</p>
   </div>
-  <div class="meta"><span>Deivid</span><span>~10 minutes</span></div>
+  <div class="meta"><span>Deivid</span><span></span></div>
   <aside class="notes"><ul>
     <li>Topic: what happens inside an LLM.</li>
     <li>For each idea I wrote a small Java program. Concept first, then the code.</li>
@@ -411,7 +411,6 @@
         <g font-family="Inter, Segoe UI, Ubuntu, Arial, sans-serif" font-size="19">
           <text x="360" y="410" fill="#1B1F24">small angle → similar</text>
           <text x="228" y="405" text-anchor="end" fill="#C8471B">~90° → unrelated</text>
-          <text x="560" y="455" font-size="16" fill="#5D6571">384 dimensions, drawn in 2</text>
         </g>
       </svg>
     </div>
@@ -532,8 +531,7 @@ static double cosineSimilarity(float[] a, float[] b) {
     </div>
   </div>
   <div class="cycle"><span class="s">pick</span><span class="a">→</span><span class="s">append</span><span class="a">→</span><span class="s">repeat</span><span class="a" style="font-size:24px; margin-left:20px">how random the pick is = <b style="color:var(--ink)">temperature</b></span></div>
-  <p class="callout" style="margin-top:34px"><b>Not an animation:</b> answers appear word by word because each token is really computed one at a time.</p>
-  <p class="note" style="margin-top:16px">Illustrative numbers</p></div>
+  <p class="callout" style="margin-top:34px"><b>Not an animation:</b> answers appear word by word because each token is really computed one at a time.</p></div>
   <aside class="notes"><ul>
     <li>The model doesn't write an answer: it predicts one token, as a probability for every possible token.</li>
     <li>Pick one, append it, run again. A long answer is this loop, many times.</li>
@@ -707,9 +705,9 @@ private static String ask(HttpClient client, String prompt,
     </div>
     <div class="col">
       <div class="card" style="background:var(--ink); border-color:var(--ink)">
-        <span class="num" style="color:#F29E74">GOING FURTHER</span>
-        <h3 style="color:#F5F2EA">Calling the model from code</h3>
-        <p style="color:#C9CDD3">Messages API · structured output · tool use</p>
+        <span class="num" style="color:#F29E74">4 EXPERIMENTS</span>
+        <h3 style="color:#F5F2EA">Plain Java, local models, no API key</h3>
+        <p style="color:#C9CDD3">Token counting · Embeddings · Bigram · Temperature</p>
       </div>
       <p style="margin-top:44px; font:600 48px/1 var(--serif)">Questions?</p>
     </div>
@@ -718,7 +716,7 @@ private static String ask(HttpClient client, String prompt,
     <li>Cost is tokens: measure them, choose formats.</li>
     <li>Meaning is vectors: search by meaning, not keywords.</li>
     <li>Output is sampling: choose the temperature on purpose.</li>
-    <li>Going further: calling the model from code, with structured output and tool use. Thanks, questions?</li>
+    <li>Everything you saw runs in plain Java, locally, with no API key. Thanks, questions?</li>
   </ul></aside>
 </section>
 

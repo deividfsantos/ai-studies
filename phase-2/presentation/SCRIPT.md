@@ -275,7 +275,7 @@ A full script for the talk, written to be spoken. It runs about 8 minutes 50 sec
 
 > To finish: cost is tokens. Meaning is vectors. And output is sampling.
 >
-> If you want to go further, the next step is calling the model from code, with structured output and tool use.
+> And everything you saw runs in plain Java, locally, with no API key.
 >
 > Thank you! Any questions?
 

@@ -136,4 +136,4 @@ Times are per slide; the running total is in brackets. On the code slides, each 
 - Cost is tokens: measure them, choose formats.
 - Meaning is vectors: search by meaning, not keywords.
 - Output is sampling: choose the temperature on purpose.
-- Going further: calling the model from code, with structured output and tool use. Thanks, questions?
+- Everything you saw runs in plain Java, locally, with no API key. Thanks, questions?

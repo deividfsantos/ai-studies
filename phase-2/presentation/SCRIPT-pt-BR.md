@@ -277,7 +277,7 @@ Roteiro completo da apresentação, escrito para ser falado. Leva cerca de 8 min
 
 > Para fechar: custo é token. Significado é vetor. E resposta é sorteio.
 >
-> Se você quiser ir além, o próximo passo é chamar o modelo pelo código, com saída estruturada e uso de ferramentas.
+> E tudo o que vocês viram roda em Java puro, localmente, sem API key.
 >
 > Obrigado! Alguma pergunta?
 
