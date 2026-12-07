@@ -150,15 +150,30 @@
   .cycle span.s { background: var(--accent-soft); color: #6A2208; padding: 16px 26px; border-radius: 40px; }
   .cycle span.a { color: var(--muted); font-family: var(--sans); font-weight: 400; }
 
-  /* ---------- temperature ---------- */
-  .temp-ctl { display: flex; align-items: center; gap: 22px; margin: 0 0 18px; }
-  .temp-ctl input[type=range] { width: 340px; accent-color: var(--accent); }
-  .temp-ctl .val { font: 600 34px/1 var(--mono); color: var(--accent); min-width: 120px; }
-  .samples .s { margin-bottom: 34px; }
-  .samples .s .tag { margin-bottom: 9px; display: block; }
-  .samples .s .tag b { color: var(--accent); }
-  .samples .s pre { margin: 0; font: 24px/1.4 var(--mono); white-space: pre-wrap; background: var(--card); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 18px; color: #2E343C; }
-
+  /* ---------- tokenizer ---------- */
+  .bpe-row { display: grid; grid-template-columns: 170px 1fr; align-items: center; padding: 18px 0; border-bottom: 1px solid var(--rule); }
+  .bpe .w { display: inline-flex; gap: 4px; margin-right: 20px; }
+  .bpe .chip { font-size: 25px; padding: 10px 8px; background: var(--teal-soft); color: #0F3E3B; }
+  .bpe .chip.new { background: var(--accent-soft); color: #6A2208; font-weight: 700; }
+  /* ---------- temperature (static) ---------- */
+  .temps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; }
+  .tcol { background: var(--card); border: 1px solid var(--rule); border-radius: 16px; padding: 28px 30px; }
+  .thead { font: 400 36px/1.1 var(--serif); }
+  .thead b { color: var(--accent); font-weight: 600; }
+  .tcap { font-size: 23px; color: var(--muted); margin: 10px 0 16px; }
+  .tcol .dist { width: auto; }
+  .tcol .dist .r { grid-template-columns: 82px 1fr 58px; margin: 10px 0; font-size: 22px; }
+  .tcol .dist .r .b { height: 22px; }
+  .tcol pre { margin: 0; font: 22px/1.35 var(--mono); background: var(--paper); border-radius: 8px; padding: 10px 12px; white-space: pre-wrap; }
+  .trule { margin-top: 30px; font-size: 28px; text-align: center; }
+  .trule .sep { color: var(--faint); padding: 0 14px; }
+  /* ---------- parameters ---------- */
+  .params { margin-top: 18px; }
+  .prow { display: grid; grid-template-columns: 250px 1fr 230px; gap: 18px; align-items: center; padding: 16px 0; border-bottom: 1px solid var(--rule); font-size: 24px; }
+  .prow small { display: block; font-size: 16px; color: var(--muted); margin-top: 3px; }
+  .prow .b { height: 30px; background: var(--teal); border-radius: 3px; }
+  .prow .b.warn { background: var(--accent); }
+  .prow .v { font: 600 22px/1 var(--mono); }
   /* ---------- pipeline ---------- */
   .pipeline { display: grid; grid-template-columns: 1fr 64px 1fr 64px 1fr; align-items: stretch; }
   .pipeline .bigarrow { display: flex; align-items: center; justify-content: center; }
@@ -180,7 +195,8 @@
     @page { size: 1600px 900px; margin: 0; }
     #stage { position: static; transform: none !important; width: 1600px; height: auto; }
     .slide { display: block !important; position: relative; break-after: page; page-break-after: always; }
-    ol.steps li { opacity: 1 !important; }
+    .slide:not(.print-step) ol.steps li { opacity: 1 !important; }
+    .slide:not(.print-step) pre.code .ln { opacity: 1 !important; background: none !important; box-shadow: none !important; }
     .walk-hint, #notes-panel, #hint { display: none !important; }
   }
 </style>
@@ -204,9 +220,9 @@
 </section>
 
 <!-- ============ 2 · Agenda ============ -->
-<section class="slide" data-time="0:25">
+<section class="slide" data-time="0:20">
   <div class="kicker">The question behind this talk</div>
-  <h2>Why does the model answer, fail and cost what it does?</h2>
+  <h2>What happens between the prompt and the answer?</h2>
   <div class="fill" style="--top:250px"><div class="agenda">
     <div class="item">
       <svg width="76" height="76" viewBox="0 0 76 76"><rect x="2" y="24" width="30" height="28" rx="6" fill="#D3E6E3"/><rect x="36" y="24" width="38" height="28" rx="6" fill="#F3D9CC"/></svg>
@@ -222,26 +238,26 @@
     </div>
     <div class="item">
       <svg width="76" height="76" viewBox="0 0 76 76"><rect x="4" y="10" width="68" height="12" rx="2" fill="#C8471B"/><rect x="4" y="30" width="40" height="12" rx="2" fill="#1E6B66"/><rect x="4" y="50" width="22" height="12" rx="2" fill="#1E6B66"/></svg>
-      <div><span class="n">04</span><h3>Next token</h3><span class="exp">02-bigram · 04-sampling</span></div>
+      <div><span class="n">04</span><h3>Next token &amp; temperature</h3><span class="exp">02-bigram · 04-sampling</span></div>
+    </div>
+    <div class="item">
+      <svg width="76" height="76" viewBox="0 0 76 76"><circle cx="14" cy="14" r="8" fill="#C8471B"/><circle cx="14" cy="38" r="8" fill="#1E6B66"/><circle cx="14" cy="62" r="8" fill="#C8471B"/><circle cx="38" cy="14" r="8" fill="#1E6B66"/><circle cx="38" cy="38" r="8" fill="#C8471B"/><circle cx="38" cy="62" r="8" fill="#1E6B66"/><circle cx="62" cy="14" r="8" fill="#C8471B"/><circle cx="62" cy="38" r="8" fill="#1E6B66"/><circle cx="62" cy="62" r="8" fill="#C8471B"/></svg>
+      <div><span class="n">05</span><h3>Parameters</h3><span class="exp none">intuition</span></div>
     </div>
     <div class="item">
       <svg width="76" height="76" viewBox="0 0 76 76"><rect x="4" y="50" width="20" height="20" rx="3" fill="#B5AE9F"/><rect x="28" y="30" width="20" height="40" rx="3" fill="#1E6B66"/><rect x="52" y="8" width="20" height="62" rx="3" fill="#C8471B"/></svg>
-      <div><span class="n">05</span><h3>Training</h3><span class="exp none">intuition</span></div>
-    </div>
-    <div class="item">
-      <svg width="76" height="76" viewBox="0 0 76 76"><path d="M38 6 L72 68 L4 68 Z" fill="#F3D9CC" stroke="#C8471B" stroke-width="4" stroke-linejoin="round"/><rect x="35" y="28" width="6" height="22" rx="2" fill="#C8471B"/><circle cx="38" cy="58" r="3.5" fill="#C8471B"/></svg>
-      <div><span class="n">06</span><h3>Limitations</h3><span class="exp">04-sampling</span></div>
+      <div><span class="n">06</span><h3>Training</h3><span class="exp none">intuition</span></div>
     </div>
   </div></div>
   <aside class="notes"><ul>
-    <li>One question: why does the model answer, fail and cost what it does?</li>
-    <li>Six concepts. Four have a Java experiment; attention and training are intuition only.</li>
-    <li>All plain Java 21, local model, no API key. The code is in the <code>code/</code> folder.</li>
+    <li>One question: what happens between the prompt and the answer?</li>
+    <li>Six concepts. Four have a small Java experiment; attention, parameters and training are intuition only.</li>
+    <li>All plain Java 21, local models, no API key.</li>
   </ul></aside>
 </section>
 
 <!-- ============ 3 · Tokens concept ============ -->
-<section class="slide" data-time="0:35">
+<section class="slide" data-time="0:30">
   <div class="kicker">01 · Tokens</div>
   <h2>Models read tokens, not words</h2>
   <div class="fill"><div class="row" style="align-items:center">
@@ -256,19 +272,48 @@
       <ul class="points">
         <li><b>Price</b><span class="arrow-r">→</span>per token</li>
         <li><b>Rate limits</b><span class="arrow-r">→</span>tokens / min</li>
-        <li><b>Context window</b><span class="arrow-r">→</span>token budget</li>
+        <li><b>Context window</b><span class="arrow-r">→</span>max tokens per request</li>
       </ul>
     </div>
   </div></div>
   <aside class="notes"><ul>
     <li>The model never sees words: text is cut into tokens (whole words, pieces, punctuation).</li>
-    <li>Tokenizers are trained mostly on English, so other languages break into more pieces.</li>
-    <li>Everything is measured in tokens: price, rate limits, context window.</li>
+    <li>Portuguese words get split into more pieces.</li>
+    <li>Everything is measured in tokens: price, rate limits and the context window (the most tokens it can read at once).</li>
   </ul></aside>
 </section>
 
-<!-- ============ 4 · Tokens results ============ -->
-<section class="slide" data-time="0:35">
+<!-- ============ 4 · Tokenizer ============ -->
+<section class="slide" data-time="0:40">
+  <div class="kicker">01 · Tokens</div>
+  <h2>Who decides what a token is?</h2>
+  <div class="fill"><div class="row" style="align-items:center; gap:60px">
+    <div class="bpe" style="width:840px; flex:none">
+      <div class="bpe-row"><span class="tag">Start: letters</span><div><span class="w"><span class="chip">l</span><span class="chip">o</span><span class="chip">w</span></span><span class="w"><span class="chip">l</span><span class="chip">o</span><span class="chip">w</span><span class="chip">e</span><span class="chip">r</span></span><span class="w"><span class="chip">l</span><span class="chip">o</span><span class="chip">w</span><span class="chip">e</span><span class="chip">s</span><span class="chip">t</span></span></div></div>
+      <div class="bpe-row"><span class="tag">Merge l + o</span><div><span class="w"><span class="chip new">lo</span><span class="chip">w</span></span><span class="w"><span class="chip new">lo</span><span class="chip">w</span><span class="chip">e</span><span class="chip">r</span></span><span class="w"><span class="chip new">lo</span><span class="chip">w</span><span class="chip">e</span><span class="chip">s</span><span class="chip">t</span></span></div></div>
+      <div class="bpe-row"><span class="tag">Merge lo + w</span><div><span class="w"><span class="chip new">low</span></span><span class="w"><span class="chip new">low</span><span class="chip">e</span><span class="chip">r</span></span><span class="w"><span class="chip new">low</span><span class="chip">e</span><span class="chip">s</span><span class="chip">t</span></span></div></div>
+      <div class="bpe-row"><span class="tag">Merge e + r</span><div><span class="w"><span class="chip">low</span></span><span class="w"><span class="chip">low</span><span class="chip new">er</span></span><span class="w"><span class="chip">low</span><span class="chip">e</span><span class="chip">s</span><span class="chip">t</span></span></div></div>
+      <p class="note" style="margin-top:22px">… repeated thousands of times over a huge amount of text</p>
+    </div>
+    <div class="col">
+      <ul class="points" style="font-size:30px">
+        <li>The <b>tokenizer</b>, built before training</li>
+        <li>Merges the <b>most frequent</b> pairs</li>
+        <li>Mostly English text <span class="arrow-r">→</span> English words stay whole</li>
+        <li>llama3.2: <b>~128,000</b> tokens</li>
+      </ul>
+    </div>
+  </div></div>
+  <aside class="notes"><ul>
+    <li>Each model has its own tokenizer, created before training. People choose the algorithm and the size; the algorithm decides the tokens.</li>
+    <li>Start with letters, find the pair that appears most often in a huge amount of text, merge it into a new token, repeat until the vocabulary is big enough.</li>
+    <li>Common words end up as one token; rare words stay in pieces. The text is mostly English, so Portuguese gets split more.</li>
+    <li>llama3.2 ended with about 128,000 tokens. The vocabulary is frozen after that.</li>
+  </ul></aside>
+</section>
+
+<!-- ============ 5 · Tokens results ============ -->
+<section class="slide" data-time="0:30">
   <div class="kicker">Experiment 01 · results</div>
   <h2>Same meaning, different bill</h2>
   <div class="row" style="align-items:flex-start">
@@ -289,14 +334,14 @@
     </div>
   </div>
   <aside class="notes"><ul>
-    <li>Same sentence: 14 tokens in English, 24 in Portuguese.</li>
+    <li>Same sentence: 14 tokens in English, 24 in Portuguese: 71% more.</li>
     <li>JSON is the most expensive per character: every quote, brace and key is a token.</li>
-    <li>Takeaway: the format and language you send is a cost decision.</li>
+    <li>Takeaway: the language and the format you send are a cost decision.</li>
   </ul></aside>
 </section>
 
-<!-- ============ 5 · Code: TokenCounter ============ -->
-<section class="slide codeslide" data-time="1:05">
+<!-- ============ 6 · Code: TokenCounter ============ -->
+<section class="slide codeslide" data-time="0:45">
   <div class="kicker">Code walkthrough · 01</div>
   <h2>How to count tokens with a local model</h2>
   <div class="walk">
@@ -342,8 +387,8 @@
   </ul></aside>
 </section>
 
-<!-- ============ 6 · Embeddings concept ============ -->
-<section class="slide" data-time="0:35">
+<!-- ============ 7 · Embeddings concept ============ -->
+<section class="slide" data-time="0:45">
   <div class="kicker">02 · Embeddings</div>
   <h2>Meaning becomes a direction</h2>
   <div class="row" style="gap:40px; align-items:flex-start">
@@ -374,23 +419,24 @@
     </div>
     <div class="col">
       <ul class="points" style="font-size:31px">
-        <li>Text <span class="arrow-r">→</span> vector of numbers</li>
+        <li>Text <span class="arrow-r">→</span> list of numbers (a vector)</li>
         <li>Similar meaning <span class="arrow-r">→</span> similar direction</li>
-        <li>No shared words needed</li>
-        <li>Base of semantic search and <b>RAG</b></li>
+        <li>Learned from <b>huge numbers of sentence pairs</b></li>
+        <li><b>RAG:</b> find similar docs, put them in the prompt</li>
       </ul>
     </div>
   </div>
   <aside class="notes"><ul>
     <li>An embedding model turns a sentence into a list of numbers (a vector).</li>
-    <li>Sentences with similar meaning point in a similar direction, even with no words in common: "server is down" vs "API is not responding".</li>
-    <li>We compare directions with cosine similarity: 1 = same, 0 = unrelated.</li>
-    <li>This is the foundation of semantic search and RAG.</li>
+    <li>Similar meaning points in a similar direction, even with no words in common.</li>
+    <li>Nobody programmed that: the model was trained on huge numbers of sentence pairs that mean the same thing.</li>
+    <li>Comparing two vectors is just math (cosine similarity). The understanding is in how the numbers were made.</li>
+    <li>Main use: RAG. Search your own documents by meaning and put the best matches in the prompt.</li>
   </ul></aside>
 </section>
 
-<!-- ============ 7 · Code: Embeddings ============ -->
-<section class="slide codeslide" data-time="1:00">
+<!-- ============ 8 · Code: Embeddings ============ -->
+<section class="slide codeslide" data-time="0:45">
   <div class="kicker">Code walkthrough · 03</div>
   <h2>Embed sentences and compare them</h2>
   <div class="walk">
@@ -434,8 +480,8 @@ static double cosineSimilarity(float[] a, float[] b) {
   </ul></aside>
 </section>
 
-<!-- ============ 8 · Attention ============ -->
-<section class="slide" data-time="0:35">
+<!-- ============ 9 · Attention ============ -->
+<section class="slide" data-time="0:30">
   <div class="kicker">03 · Attention</div>
   <h2>Each token looks back at the others</h2>
   <svg width="1400" height="330" viewBox="0 0 1400 330" role="img" aria-label="Attention arcs from the word it back to earlier words; the thickest arc goes to server">
@@ -469,7 +515,7 @@ static double cosineSimilarity(float[] a, float[] b) {
   </ul></aside>
 </section>
 
-<!-- ============ 9 · Next-token loop ============ -->
+<!-- ============ 10 · Next-token loop ============ -->
 <section class="slide" data-time="0:30">
   <div class="kicker">04 · Next-token prediction</div>
   <h2>One token at a time, by probability</h2>
@@ -487,16 +533,17 @@ static double cosineSimilarity(float[] a, float[] b) {
       <div class="r"><code>other</code><div class="b" style="width:28%; background:#B5AE9F"></div><span>13%</span></div>
     </div>
   </div>
-  <div class="cycle"><span class="s">sample</span><span class="a">→</span><span class="s">append</span><span class="a">→</span><span class="s">repeat</span><span class="a" style="font-size:22px; margin-left:20px">until a stop token · illustrative numbers</span></div></div>
+  <div class="cycle"><span class="s">pick</span><span class="a">→</span><span class="s">append</span><span class="a">→</span><span class="s">repeat</span><span class="a" style="font-size:24px; margin-left:20px">how random the pick is = <b style="color:var(--ink)">temperature</b></span></div>
+  <p class="note" style="margin-top:22px">Illustrative numbers</p></div>
   <aside class="notes"><ul>
-    <li>The model doesn't write an answer: it predicts one token, as a probability over every possible token.</li>
-    <li>Pick one, append it, run again. A long answer is this loop thousands of times.</li>
-    <li>Temperature and top-p decide how we pick. Let's see it in code.</li>
+    <li>The model doesn't write an answer: it predicts one token, as a probability for every possible token.</li>
+    <li>Pick one, append it, run again. A long answer is this loop, many times.</li>
+    <li>How random that pick is: temperature. First, let's see the loop in code.</li>
   </ul></aside>
 </section>
 
-<!-- ============ 10 · Code: Bigram ============ -->
-<section class="slide codeslide" data-time="1:15">
+<!-- ============ 11 · Code: Bigram ============ -->
+<section class="slide codeslide" data-time="0:55">
   <div class="kicker">Code walkthrough · 02</div>
   <h2>The smallest language model: train and sample</h2>
   <div class="walk">
@@ -528,7 +575,7 @@ private char sample(Map&lt;Character, Integer&gt; next, double temperature) {
       <ol class="steps">
         <li><span class="n">1</span><div>Walk the text in pairs<small><code class="inline">t</code> → <code class="inline">h</code>, <code class="inline">h</code> → <code class="inline">e</code> …</small></div></li>
         <li><span class="n">2</span><div>Training = counting<small>Map of maps: counts[current][next]++</small></div></li>
-        <li><span class="n">3</span><div>Temperature: count<sup>1/T</sup></div></li>
+        <li><span class="n">3</span><div>Temperature: count<sup>1/T</sup><small>Explained on the next slide</small></div></li>
         <li><span class="n">4</span><div>Weighted random pick<small>Repeat 300× = generated text</small></div></li>
       </ol>
       <p class="walk-hint">Press → to step through</p>
@@ -543,67 +590,69 @@ private char sample(Map&lt;Character, Integer&gt; next, double temperature) {
   </ul></aside>
 </section>
 
-<!-- ============ 11 · Temperature ============ -->
+<!-- ============ 12 · Temperature ============ -->
 <section class="slide" data-time="0:40">
-  <div class="kicker">Temperature</div>
-  <h2>Temperature reshapes the odds</h2>
-  <div class="row" style="gap:60px; align-items:flex-start">
-    <div style="width:600px; flex:none">
-      <div class="temp-ctl">
-        <span class="tag">T</span>
-        <input type="range" id="temp" min="0.1" max="3" step="0.1" value="1" aria-label="Temperature">
-        <span class="val" id="temp-val">1.0</span>
-      </div>
-      <div class="dist" id="temp-dist" style="width:600px"></div>
-      <p class="note" style="margin-top:10px">Next char after <code class="inline">t</code> · weight = count<sup>1/T</sup> · illustrative counts</p>
+  <div class="kicker">04 · Temperature</div>
+  <h2>How random is the next pick?</h2>
+  <div class="fill"><div class="temps">
+    <div class="tcol">
+      <div class="thead"><b>Low</b> · T = 0.2</div>
+      <p class="tcap">The favorite almost always wins</p>
+      <div class="dist"><div class="r pick"><code>h</code><div class="b" style="width:99.1%"></div><span>89%</span></div><div class="r"><code>e</code><div class="b" style="width:6.7%"></div><span>6%</span></div><div class="r"><code>space</code><div class="b" style="width:3.1%"></div><span>3%</span></div><div class="r"><code>i</code><div class="b" style="width:1.2%"></div><span>1%</span></div><div class="r"><code>o</code><div class="b" style="width:1.0%"></div><span>1%</span></div><div class="r"><code>a</code><div class="b" style="width:1.0%"></div><span>&lt;1%</span></div></div>
+      <span class="tag" style="display:block; margin:18px 0 8px">Real bigram output</span>
+      <pre>the ang ang the the the t</pre>
     </div>
-    <div class="col samples">
-      <span class="tag" style="display:block; margin-bottom:16px">Real bigram output</span>
-      <div class="s"><span class="tag"><b>T = 0.2</b> · stuck</span><pre>the ang ang the the the t arere athe an the</pre></div>
-      <div class="s"><span class="tag"><b>T = 1.0</b> · word-like</span><pre>thonsy acar.ampudd s athr laconinghellag</pre></div>
-      <div class="s"><span class="tag"><b>T = 2.0</b> · noise</span><pre>tic, wodefasuscabld by'swisendod, isinch</pre></div>
+    <div class="tcol">
+      <div class="thead"><b>Normal</b> · T = 1.0</div>
+      <p class="tcap">Picks follow the learned odds</p>
+      <div class="dist"><div class="r pick"><code>h</code><div class="b" style="width:35.6%"></div><span>32%</span></div><div class="r"><code>e</code><div class="b" style="width:20.0%"></div><span>18%</span></div><div class="r"><code>space</code><div class="b" style="width:17.8%"></div><span>16%</span></div><div class="r"><code>i</code><div class="b" style="width:14.4%"></div><span>13%</span></div><div class="r"><code>o</code><div class="b" style="width:13.3%"></div><span>12%</span></div><div class="r"><code>a</code><div class="b" style="width:10.0%"></div><span>9%</span></div></div>
+      <span class="tag" style="display:block; margin:18px 0 8px">Real bigram output</span>
+      <pre>thonsy acar.ampudd s athr</pre>
+    </div>
+    <div class="tcol">
+      <div class="thead"><b>High</b> · T = 2.0</div>
+      <p class="tcap">Rare options get a real chance</p>
+      <div class="dist"><div class="r pick"><code>h</code><div class="b" style="width:25.6%"></div><span>23%</span></div><div class="r"><code>e</code><div class="b" style="width:20.0%"></div><span>18%</span></div><div class="r"><code>space</code><div class="b" style="width:18.9%"></div><span>17%</span></div><div class="r"><code>i</code><div class="b" style="width:16.7%"></div><span>15%</span></div><div class="r"><code>o</code><div class="b" style="width:15.6%"></div><span>14%</span></div><div class="r"><code>a</code><div class="b" style="width:14.4%"></div><span>13%</span></div></div>
+      <span class="tag" style="display:block; margin:18px 0 8px">Real bigram output</span>
+      <pre>tic, wodefasuscabld by'sw</pre>
     </div>
   </div>
+  <p class="trule"><b>Low</b> for exact tasks: JSON, extraction <span class="sep">·</span> <b>High</b> for creative tasks: names, ideas</p>
+  <p class="note" style="margin-top:10px">Next character after <code class="inline">t</code> · illustrative counts, weight = count<sup>1/T</sup></p></div>
   <aside class="notes"><ul>
-    <li>[Drag the slider.] Low T: the top option takes everything. High T: bars flatten, rare options get a chance.</li>
-    <li>Real output from the bigram: 0.2 repeats "the the the", 1.0 makes word-like chunks, 2.0 is noise.</li>
-    <li>Top-p is the other knob: only sample from the top tokens that add up to p, cutting the long tail.</li>
+    <li>Temperature is a number that controls how random the next pick is. Before picking, the probabilities are reshaped.</li>
+    <li>Low (0.2): the favorite takes almost everything. The bigram gets stuck repeating "the the the".</li>
+    <li>Normal (1.0): picks follow the odds the model learned. Word-like chunks.</li>
+    <li>High (2.0): the bars get flat, rare options get a real chance. Noise.</li>
+    <li>Rule of thumb: low for exact tasks like JSON or extraction, higher for creative tasks.</li>
   </ul></aside>
 </section>
 
-<!-- ============ 12 · Code: Sampling ============ -->
-<section class="slide codeslide" data-time="1:00">
+<!-- ============ 13 · Code: Sampling ============ -->
+<section class="slide codeslide" data-time="0:30">
   <div class="kicker">Code walkthrough · 04</div>
   <h2>Same idea with a real LLM</h2>
   <div class="walk">
-<pre class="code"><span class="file"><span>code/SamplingExperiment.java</span><span>lines 24–31, 44–46, 54–55, 66–70</span></span>⟦1⟧private static final String TEMPERATURE_PROMPT =
+<pre class="code"><span class="file"><span>code/SamplingExperiment.java</span><span>lines 24–25, 44–50, 66–70</span></span>⟦1⟧private static final String TEMPERATURE_PROMPT =
 ⟦1⟧    "Suggest a name for a Java library that parses log files. "
 ⟦1⟧  + "Answer with the name only.";
 ⋮
-⟦2⟧for (int run = 1; run &lt;= RUNS; run++) {
+⟦2⟧for (int run = 1; run &lt;= RUNS; run++) {          // RUNS = 5
 ⟦2⟧    String cold = ask(client, TEMPERATURE_PROMPT, 0.0);
 ⟦2⟧    String hot = ask(client, TEMPERATURE_PROMPT, 1.0);
 ⟦2⟧}
 ⋮
-⟦3⟧private static String ask(HttpClient client, String prompt,
-⟦3⟧                          double temperature) throws Exception {
-⟦3⟧    String body = """
-⟦3⟧        {"model": "%s", "prompt": "%s", "stream": false,
+private static String ask(HttpClient client, String prompt,
+                          double temperature) throws Exception {
+    String body = """
+        {"model": "%s", "prompt": "%s", "stream": false,
 ⟦3⟧         "options": {"temperature": %s, "num_predict": 300}}"""
-⟦3⟧        .formatted(MODEL, escapeJson(prompt), temperature);
-⋮
-⟦4⟧// Each question is about something that does not exist.
-⟦4⟧"What does the method java.util.List.shuffleInPlace() return?"
-⟦4⟧"Which annotation was added in Spring Boot 2.9 ..."
-⟦4⟧"Summarize the paper 'Recursive Gradient Folding ...' (2019)"
-⋮
-⟦4⟧String answer = ask(client, prompt, 0.0);</pre>
+⟦3⟧        .formatted(MODEL, escapeJson(prompt), temperature);</pre>
     <div style="flex:1">
       <ol class="steps">
-        <li><span class="n">1</span><div>One creative prompt</div></li>
+        <li><span class="n">1</span><div>One prompt, many good answers</div></li>
         <li><span class="n">2</span><div>5 runs at T = 0, 5 at T = 1<small>T = 0 repeats · T = 1 varies</small></div></li>
-        <li><span class="n">3</span><div>Temperature is just a request option</div></li>
-        <li><span class="n">4</span><div>Ask about things that don’t exist<small>Does it admit it, or invent?</small></div></li>
+        <li><span class="n">3</span><div>Temperature is one field in the request<small>Same HTTP call as experiment 01</small></div></li>
       </ol>
       <p class="walk-hint">Press → to step through</p>
     </div>
@@ -612,58 +661,63 @@ private char sample(Map&lt;Character, Integer&gt; next, double temperature) {
     <li>Step 1: a prompt with many valid answers: name a log parsing library.</li>
     <li>Step 2: same prompt 5 times at temperature 0 and 5 times at 1. At 0 it should repeat itself; at 1 it should vary.</li>
     <li>Step 3: temperature is only a field in the request JSON. Same HTTP call as experiment 1.</li>
-    <li>Step 4: the hallucination test. A Java method, a Spring Boot version and a paper that don't exist, asked at temperature 0. Small models tend to answer confidently anyway.</li>
-    <li>Rule of thumb: low T for JSON, extraction, classification; higher T for names and ideas.</li>
   </ul></aside>
 </section>
 
-<!-- ============ 13 · Training ============ -->
-<section class="slide" data-time="0:30">
-  <div class="kicker">05 · Training</div>
-  <h2>From text predictor to assistant</h2>
-  <div class="fill"><div class="pipeline">
-    <div class="card"><span class="num">STAGE 1</span><h3>Pre-training</h3><p>Next token on internet-scale text</p><div class="out">→ document completer</div></div>
-    <div class="bigarrow">→</div>
-    <div class="card"><span class="num">STAGE 2</span><h3>Instruction tuning</h3><p>Examples of requests + good answers</p><div class="out">→ follows instructions</div></div>
-    <div class="bigarrow">→</div>
-    <div class="card"><span class="num">STAGE 3</span><h3>Alignment</h3><p>RLHF · Constitutional AI</p><div class="out">→ helpful and safe</div></div>
-  </div>
-  <p style="margin-top:48px; font-size:30px">Training: once, at the lab, expensive. <span class="muted">Us:</span> <b>inference</b>.</p></div>
-  <aside class="notes"><ul>
-    <li>Pre-training: the same next-token game on a huge amount of text. Result just continues documents. Most of the cost.</li>
-    <li>Instruction tuning: fine-tune on request/answer examples so it answers questions.</li>
-    <li>Alignment: RLHF (people rank answers) and Constitutional AI (trained against written principles).</li>
-    <li>All done once by the lab. We only do inference.</li>
-  </ul></aside>
-</section>
-
-<!-- ============ 14 · Limitations ============ -->
-<section class="slide" data-time="0:35">
-  <div class="kicker">06 · Limitations</div>
-  <h2>Plausible text, not true text</h2>
-  <div class="fill"><div class="cards lim" style="grid-template-columns: repeat(3, 1fr)">
-    <div class="card">
-      <svg width="72" height="72" viewBox="0 0 72 72"><circle cx="36" cy="36" r="30" fill="none" stroke="#C8471B" stroke-width="5"/><line x1="15" y1="57" x2="57" y2="15" stroke="#C8471B" stroke-width="5"/></svg>
-      <h3>No memory</h3><p>Each call starts from zero. Chats resend the whole history.</p>
+<!-- ============ 14 · Parameters ============ -->
+<section class="slide" data-time="0:50">
+  <div class="kicker">05 · Parameters</div>
+  <h2>What does “3 billion parameters” mean?</h2>
+  <div class="fill"><div class="row" style="align-items:center; gap:60px">
+    <div style="width:820px; flex:none">
+      <span class="tag">Number of parameters · log scale</span>
+      <div class="params">
+        <div class="prow"><div><b>Bigram model</b><small>experiment 02</small></div><div class="b" style="width:24.6%"></div><span class="v">~900</span></div>
+        <div class="prow"><div><b>Embedding model</b><small>experiment 03</small></div><div class="b" style="width:61.2%"></div><span class="v">22 million</span></div>
+        <div class="prow"><div><b>llama3.2</b><small>experiments 01 and 04</small></div><div class="b warn" style="width:79.0%"></div><span class="v">3 billion</span></div>
+        <div class="prow"><div><b>Biggest open models</b><small>public weights</small></div><div class="b" style="width:96.7%"></div><span class="v">100s of billions</span></div>
+      </div>
     </div>
-    <div class="card">
-      <svg width="72" height="72" viewBox="0 0 72 72"><path d="M8 10 H64 V48 H30 L16 62 V48 H8 Z" fill="#F3D9CC" stroke="#C8471B" stroke-width="4" stroke-linejoin="round"/><text x="36" y="40" text-anchor="middle" font-family="Georgia, serif" font-size="30" font-weight="700" fill="#C8471B">?</text></svg>
-      <h3>Hallucination</h3><p>Predicts what sounds right, not what is right.</p>
-    </div>
-    <div class="card">
-      <svg width="72" height="72" viewBox="0 0 72 72"><rect x="6" y="12" width="60" height="54" rx="6" fill="#F3D9CC" stroke="#C8471B" stroke-width="4"/><line x1="6" y1="28" x2="66" y2="28" stroke="#C8471B" stroke-width="4"/><line x1="22" y1="4" x2="22" y2="18" stroke="#C8471B" stroke-width="4"/><line x1="50" y1="4" x2="50" y2="18" stroke="#C8471B" stroke-width="4"/></svg>
-      <h3>Knowledge cutoff</h3><p>Frozen at training time. New facts come via prompt, tools or RAG.</p>
+    <div class="col">
+      <ul class="points" style="font-size:30px">
+        <li>A <b>parameter</b> is a number the model learned</li>
+        <li>Bigram: the counts · LLM: the network’s weights</li>
+        <li>More parameters <span class="arrow-r">→</span> more ability, more cost</li>
+        <li>3 billion numbers <span class="arrow-r">→</span> a ~2 GB file</li>
+      </ul>
     </div>
   </div></div>
   <aside class="notes"><ul>
-    <li>All three follow from the same fact: the model only continues the text it was given.</li>
-    <li>No memory: each request is independent; chat apps resend the conversation (and pay the tokens).</li>
-    <li>Hallucination: like the experiment-04 questions. It predicts plausible text, not true text.</li>
-    <li>Cutoff: frozen at training time; recent facts must come in through the prompt, tools or RAG.</li>
+    <li>A parameter is a number inside the model that training adjusted. The model is these numbers.</li>
+    <li>In the bigram, the parameters are the counts: about 30 × 30 = 900. In an LLM, they are the weights of the neural network.</li>
+    <li>The embedding model has 22 million; llama3.2 has 3 billion; the biggest open models have hundreds of billions.</li>
+    <li>More parameters can store more patterns, so better answers, but more memory and slower and more expensive to run.</li>
+    <li>That's why the llama3.2 download is about 2 GB: 3 billion numbers, each compressed to about half a byte.</li>
   </ul></aside>
 </section>
 
-<!-- ============ 15 · Takeaways ============ -->
+<!-- ============ 15 · Training ============ -->
+<section class="slide" data-time="0:35">
+  <div class="kicker">06 · Training</div>
+  <h2>From text predictor to assistant</h2>
+  <div class="fill"><div class="pipeline">
+    <div class="card"><span class="num">STAGE 1</span><h3>Pre-training</h3><p>Predict the next token on huge amounts of text</p><div class="out">→ completes text</div></div>
+    <div class="bigarrow">→</div>
+    <div class="card"><span class="num">STAGE 2</span><h3>Instruction tuning</h3><p>Examples of questions and good answers</p><div class="out">→ follows instructions</div></div>
+    <div class="bigarrow">→</div>
+    <div class="card"><span class="num">STAGE 3</span><h3>Human feedback</h3><p>People rate answers; it learns what they prefer</p><div class="out">→ helpful and safe</div></div>
+  </div>
+  <p style="margin-top:48px; font-size:30px">Every stage adjusts the <b>parameters</b>. Done once, at the lab. <span class="muted">We only use the result:</span> <b>inference</b>.</p></div>
+  <aside class="notes"><ul>
+    <li>Training means adjusting the parameters, a tiny bit at a time, so the model makes fewer mistakes.</li>
+    <li>Pre-training: the next-token game on a huge amount of text. Most of the cost. The result only continues text.</li>
+    <li>Instruction tuning: examples of questions with good answers, so it learns to answer.</li>
+    <li>Human feedback (RLHF): people rate answers and the model learns what they prefer.</li>
+    <li>All done once by the lab. We only use the finished model: inference.</li>
+  </ul></aside>
+</section>
+
+<!-- ============ 16 · Takeaways ============ -->
 <section class="slide" data-time="0:20">
   <div class="kicker">Takeaways</div>
   <h2>What changes in my day-to-day</h2>
@@ -673,7 +727,7 @@ private char sample(Map&lt;Character, Integer&gt; next, double temperature) {
         <li><b>Cost</b> is tokens</li>
         <li><b>Meaning</b> is vectors</li>
         <li><b>Output</b> is sampling</li>
-        <li><b>Plausible</b> is not true</li>
+        <li><b>Knowledge</b> is parameters</li>
       </ul>
     </div>
     <div class="col">
@@ -688,8 +742,8 @@ private char sample(Map&lt;Character, Integer&gt; next, double temperature) {
   <aside class="notes"><ul>
     <li>Cost is tokens: measure them, choose formats.</li>
     <li>Meaning is vectors: search by meaning, not keywords.</li>
-    <li>Output is sampling: choose temperature on purpose.</li>
-    <li>Plausible is not true: ground and verify.</li>
+    <li>Output is sampling: choose the temperature on purpose.</li>
+    <li>Knowledge is parameters: numbers adjusted in training.</li>
     <li>Going further: calling the model from code, with structured output and tool use. Thanks, questions?</li>
   </ul></aside>
 </section>
@@ -817,26 +871,33 @@ private char sample(Map&lt;Character, Integer&gt; next, double temperature) {
     el.textContent = "elapsed " + Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0") + " / 10:00";
   }, 500);
 
-  // ---------- temperature widget ----------
-  var chars = [["h", 24], ["e", 14], ["space", 12], ["i", 10], ["o", 9], ["a", 7], ["r", 6], ["s", 5], ["u", 4], ["y", 3]];
-  var dist = document.getElementById("temp-dist");
-  var input = document.getElementById("temp");
-  var label = document.getElementById("temp-val");
-  function render() {
-    var T = parseFloat(input.value);
-    label.textContent = T.toFixed(1);
-    var w = chars.map(function (c) { return Math.pow(c[1], 1 / T); });
-    var sum = w.reduce(function (a, b) { return a + b; }, 0);
-    var p = w.map(function (x) { return x / sum; });
-    var max = Math.max.apply(null, p);
-    dist.innerHTML = chars.map(function (c, i) {
-      return '<div class="r' + (i === 0 ? " pick" : "") + '" style="grid-template-columns:84px 1fr 74px; margin:11px 0">' +
-        "<code>" + c[0] + '</code><div class="b" style="width:' + (100 * p[i] / max).toFixed(1) + '%; transition: width .15s"></div><span>' +
-        (100 * p[i]).toFixed(0) + "%</span></div>";
-    }).join("");
+  // ---------- PDF: one page per code step ----------
+  function buildPrintSteps() {
+    if (document.querySelector(".print-step")) return;
+    slides.forEach(function (s) {
+      var n = stepCount(s), after = s;
+      for (var k = 0; k < n; k++) {
+        var c = s.cloneNode(true);
+        c.classList.add("print-step");
+        c.classList.remove("active");
+        c.querySelectorAll("ol.steps li").forEach(function (li, i) {
+          li.classList.toggle("active", i === k);
+          li.classList.toggle("done", i < k);
+        });
+        var pre = c.querySelector("pre.code");
+        if (pre) {
+          pre.classList.add("stepping");
+          pre.querySelectorAll(".ln").forEach(function (ln) { ln.classList.toggle("hl", +ln.dataset.step === k + 1); });
+        }
+        after.parentNode.insertBefore(c, after.nextSibling);
+        after = c;
+      }
+    });
   }
-  input.addEventListener("input", render);
-  render();
+  function clearPrintSteps() { document.querySelectorAll(".print-step").forEach(function (c) { c.remove(); }); }
+  window.addEventListener("beforeprint", buildPrintSteps);
+  window.addEventListener("afterprint", clearPrintSteps);
+  window.buildPrintSteps = buildPrintSteps;
 })();
 </script>
 </body>

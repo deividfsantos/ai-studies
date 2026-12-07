@@ -1,8 +1,9 @@
 # How LLMs work under the hood — What to say on each slide
 
-A full script for the talk, written to be spoken. It runs about 10 minutes at a normal speaking pace (around 1,400 words). If you speak slowly, use the cuts at the end.
+A full script for the talk, written to be spoken. It runs about 9 minutes 20 seconds at a normal speaking pace, which leaves some room inside 10 minutes. If you speak slowly, use the cuts at the end.
 
-- **[→]** means press the right arrow. On the code slides it highlights the next step, so say that step's part after you press.
+- **[→]** means go to the next page of the PDF.
+- The code slides have one page per step: the first page shows the whole code, and each **[→ step N]** page highlights the next part. Say that step's text after you move to its page.
 - Times are per slide; the running total is in brackets.
 - You don't need to memorize it word for word. Read it a few times and keep the key sentences.
 
@@ -14,21 +15,19 @@ A full script for the talk, written to be spoken. It runs about 10 minutes at a 
 
 > Hi everyone. Today I'll talk about how large language models work under the hood.
 >
-> I'll cover six concepts. For four of them I wrote a small Java program, so after each idea I'll show you the code.
+> I'll go through six concepts, and for four of them I wrote a small Java program, so you'll see some code too.
 
 **[→]**
 
 ---
 
-## 2. Why does the model answer, fail and cost what it does?
+## 2. What happens between the prompt and the answer?
 
-*0:25 · [0:40]*
+*0:20 · [0:35]*
 
-> This talk is about one question: why does the model answer, fail and cost what it does?
+> The question behind this talk is: what happens between the moment I send a prompt and the moment the answer comes back?
 >
-> These are the six concepts: tokens, embeddings, attention, next-token prediction, training and limitations.
->
-> Four of them have an experiment in plain Java 21, with a local model and no API key. Attention and training are intuition only.
+> These are the six concepts. The Java experiments run locally, with no API key. Attention, parameters and training are intuition only.
 
 **[→]**
 
@@ -36,25 +35,39 @@ A full script for the talk, written to be spoken. It runs about 10 minutes at a 
 
 ## 3. Models read tokens, not words
 
-*0:35 · [1:15]*
+*0:30 · [1:05]*
 
 > Let's start with tokens. The model never sees words. The text is cut into tokens: a token can be a whole word, part of a word, or a punctuation mark.
 >
-> Look at the Portuguese sentence: "serviço" and "pagamento" are split into pieces. Tokenizers are trained mostly on English text, so other languages usually need more tokens.
+> In English, each word here is one token. In Portuguese, "serviço" and "pagamento" are split into pieces.
 >
-> And this matters because everything is measured in tokens: the price, the rate limits, and the context window.
+> This matters because everything is measured in tokens: the price, the rate limits, and the context window, which is the maximum number of tokens the model can read at once.
 
 **[→]**
 
 ---
 
-## 4. Same meaning, different bill
+## 4. Who decides what a token is?
 
-*0:35 · [1:50]*
+*0:40 · [1:45]*
 
-> In my first experiment I measured this with llama 3.2 running locally.
+> So who decides what a token is? Each model has a tokenizer, built before training.
 >
-> The same sentence costs 14 tokens in English and 24 in Portuguese. That's 71% more, for exactly the same meaning.
+> It starts with single letters. Then it looks at a huge amount of text, finds the pair that appears most often, and merges it into a new token. Here "l" and "o" become "lo", then "lo" and "w" become "low". It repeats this thousands of times until the vocabulary is big enough. Llama 3.2 ended up with about 128,000 tokens.
+>
+> The result: frequent words become one token, and rare words stay in pieces. And because the text is mostly English, Portuguese gets split more.
+
+**[→]**
+
+---
+
+## 5. Same meaning, different bill
+
+*0:30 · [2:15]*
+
+> In my first experiment I measured this with Llama 3.2 running locally.
+>
+> The same sentence costs 14 tokens in English and 24 in Portuguese: 71% more, for the same meaning.
 >
 > JSON is the most expensive: only 2.2 characters per token, because every quote, brace and key becomes a token.
 >
@@ -64,219 +77,217 @@ A full script for the talk, written to be spoken. It runs about 10 minutes at a 
 
 ---
 
-## 5. Code walkthrough: counting tokens
+## 6. Code walkthrough: counting tokens
 
-*1:05 · [2:55]*
+*0:45 · [3:00]*
 
-> Let's see how the program counts tokens.
+> Here's how the program counts tokens.
 
 **[→ step 1]**
 
-> It's one method: a text goes in, and a number comes out.
+> It's one method: a text goes in, a number comes out.
 
 **[→ step 2]**
 
-> First I build the request. There are two tricks here. `raw: true` sends the text as it is, without the chat template, because the template would add extra tokens. And `num_predict: 1` tells the model to generate only one token, because I only care about reading the input.
+> I build the request with two tricks. `raw: true` sends the text without the chat template, which would add extra tokens. And `num_predict: 1` makes the model stop right away, because I only want it to read.
 
 **[→ step 3]**
 
-> Then it's a normal HTTP POST to Ollama on localhost, using Java's built-in HttpClient. No SDK, no library.
+> Then it's a normal HTTP POST to Ollama on localhost, with Java's built-in HttpClient. No SDK.
 
 **[→ step 4]**
 
-> Ollama's answer has a field called `prompt_eval_count`. That's exactly the number of tokens the model read. I extract it with a regex, and that's the result.
->
-> The main method just calls this for five sample texts and divides the characters by the tokens.
+> The answer has a field called `prompt_eval_count`: exactly how many tokens the model read.
 
 **[→]**
 
 ---
 
-## 6. Meaning becomes a direction
+## 7. Meaning becomes a direction
 
-*0:35 · [3:30]*
+*0:45 · [3:45]*
 
-> The second concept is embeddings. An embedding model turns a text into a vector, a list of numbers.
+> The second concept is embeddings. An embedding model turns a text into a list of numbers, a vector.
 >
-> The important property is this: sentences with similar meaning point in a similar direction. "The server is down" and "The API is not responding" don't share any important word, but they point almost the same way. A sentence about a bakery points somewhere else.
+> Sentences with similar meaning point in a similar direction. "The server is down" and "The API is not responding" share no important word, but they point almost the same way. The bakery sentence points somewhere else.
 >
-> We measure that angle with cosine similarity. This is the base of semantic search and RAG.
+> Nobody programmed that. The model was trained on huge numbers of sentence pairs that mean the same thing, until similar sentences got similar numbers.
+>
+> The main use today is RAG: you search your own documents by meaning and put the best matches in the prompt, so the model answers from your data.
 
 **[→]**
 
 ---
 
-## 7. Code walkthrough: embeddings
+## 8. Code walkthrough: embeddings
 
-*1:00 · [4:30]*
+*0:45 · [4:30]*
 
 **[→ step 1]**
 
-> The embedding model runs inside the JVM. It's a Maven dependency, through LangChain4j. No server and no API key.
+> The embedding model runs inside the JVM, as a Maven dependency through LangChain4j.
 
 **[→ step 2]**
 
-> For each of my ten sentences, `embed` returns a float array with 384 numbers.
+> For each sentence, `embed` returns 384 numbers.
 
 **[→ step 3]**
 
-> Then I compare every sentence with every other sentence and keep the best match.
+> Then I compare every pair of sentences.
 
 **[→ step 4]**
 
-> And here is cosine similarity, written by hand. First the dot product: multiply the two vectors position by position and add everything up. The result is big when both vectors point the same way.
+> This is cosine similarity, written by hand. First, multiply the two vectors position by position and add it all up.
 
 **[→ step 5]**
 
-> Then I divide by the lengths of the two vectors, so only the angle matters, not the size. That's it: about eight lines of code.
+> Then divide by their lengths, so only the direction matters. Close to 1 means the same meaning; close to 0 means unrelated.
 >
-> What we expect: the outage sentences find each other, "deploy on Friday" matches "release at the end of the week", and outage versus bakery is close to zero.
+> Notice that the comparison is just math. All the understanding is in how the model produced the numbers.
 
 **[→]**
 
 ---
 
-## 8. Each token looks back at the others
+## 9. Each token looks back at the others
 
-*0:35 · [5:05]*
+*0:30 · [5:00]*
 
-> The third concept, attention, is intuition only.
+> The third concept is attention, intuition only.
 >
-> In the sentence "The server crashed because it ran out of memory", when the model processes the word "it", it gives a weight to every earlier token. Here "server" gets most of the attention, so the model knows what "it" means.
+> In "The server crashed because it ran out of memory", when the model reads "it", it gives a weight to every earlier token. "server" gets most of the attention, so the model knows what "it" means.
 >
-> Two things to notice: it only looks back, never ahead. And compare it with the bigram model I'll show next: the bigram looks at one character back. A transformer looks at thousands of tokens, through many layers.
+> It only looks back, never ahead. And a transformer does this over thousands of tokens, in many layers.
 
 **[→]**
 
 ---
 
-## 9. One token at a time, by probability
+## 10. One token at a time, by probability
 
-*0:30 · [5:35]*
+*0:30 · [5:30]*
 
-> The fourth concept is the most important one. The model doesn't write a whole answer. It predicts one token.
+> The fourth concept is the core one. The model doesn't write a whole answer. It predicts one token.
 >
-> Given "The payment service is", it gives a probability to every possible next token. "down" is the most likely.
+> Given "The payment service is", it gives a probability to every possible next token, and "down" is the most likely.
 >
-> We pick one, append it to the text, and run the model again. Sample, append, repeat, until a stop token. A long answer is just this loop, many times.
+> We pick one, append it, and run the model again, until a stop token. How random that pick is depends on the temperature. First, let's see this loop in code.
 
 **[→]**
 
 ---
 
-## 10. Code walkthrough: the bigram model
+## 11. Code walkthrough: the bigram model
 
-*1:15 · [6:50]*
+*0:55 · [6:25]*
 
-> To see this loop without any magic, I built the smallest possible language model: a bigram model. It predicts the next character using only the current one.
+> This is the smallest possible language model: a bigram model. It predicts the next character using only the current one.
 
 **[→ step 1]**
 
-> Training reads the text two characters at a time: the current one and the next one.
+> Training reads the text in pairs: the current character and the next one.
 
 **[→ step 2]**
 
-> And training is just counting, in a map of maps: how many times each character follows another. That's the whole model. Trained on a README file, it learned that after "q" comes "u" 89% of the time.
+> And training is just counting, in a map of maps. Trained on a README file, it learned that after "q" comes "u" 89% of the time.
 
 **[→ step 3]**
 
-> To generate text, we sample from those counts. Temperature is just one line: each count is raised to the power of one divided by the temperature.
+> To pick the next character, each count is raised to the power of one divided by the temperature. I'll explain that on the next slide.
 
 **[→ step 4]**
 
-> Then a weighted random pick: I roll a random number up to the total and subtract the weights until it runs out. The character where it stops is the next one. The program repeats this 300 times to generate text.
+> Then a weighted random pick: characters with bigger weights win more often. Repeat this 300 times and you get text.
 >
-> A real LLM replaces this counting table with a neural network, but the generation loop is the same idea.
+> A real LLM replaces the counting table with a neural network, but the loop is the same.
 
 **[→]**
 
 ---
 
-## 11. Temperature reshapes the odds
+## 12. How random is the next pick?
 
-*0:40 · [7:30]*
+*0:40 · [7:05]*
 
-> Let me show what temperature does. *(Drag the slider to the left.)* With a low temperature, the most likely option takes almost everything. *(Drag it to the right.)* With a high temperature, the bars get flatter and rare options get a real chance.
+> So what is temperature? It's a number that controls how random the next pick is. Before picking, it reshapes the probabilities.
 >
-> On the right is real output from my bigram model. At 0.2 it gets stuck: "the the the". At 1.0 it makes word-like chunks. At 2.0 it's just noise.
+> With a low temperature, the favorite almost always wins, and my bigram gets stuck repeating "the the the".
 >
-> There is another setting called top-p: it only samples from the most likely tokens and cuts the long tail.
+> At 1, picks follow the odds the model learned, and we get word-like chunks.
+>
+> With a high temperature, the bars get flat and rare options get a real chance. It becomes noise.
+>
+> So: low temperature for exact tasks like JSON or extraction, higher for creative tasks.
 
 **[→]**
 
 ---
 
-## 12. Code walkthrough: a real LLM
+## 13. Code walkthrough: a real LLM
 
-*1:00 · [8:30]*
+*0:30 · [7:35]*
 
-> The last experiment does the same thing with a real model, llama 3.2 in Ollama.
+> Here's the same idea with a real model, Llama 3.2.
 
 **[→ step 1]**
 
-> One prompt with many good answers: suggest a name for a Java library that parses log files.
+> One prompt with many good answers: suggest a name for a log parsing library.
 
 **[→ step 2]**
 
-> I send the same prompt five times at temperature 0, and five times at temperature 1. At 0 the answers should repeat. At 1 they should change.
+> I send it five times at temperature 0 and five times at 1. At 0 the answers repeat; at 1 they change.
 
 **[→ step 3]**
 
-> And temperature is just one field in the request JSON. It's the same HTTP call as the first experiment.
-
-**[→ step 4]**
-
-> The second part tests hallucination. I ask about three things that don't exist: a Java method, a Spring Boot version and a research paper. The question is: does the model say it doesn't know, or does it invent an answer? Small models often answer with full confidence.
->
-> My rule of thumb: low temperature for JSON, extraction and classification; higher temperature for names and ideas.
+> And temperature is just one field in the request.
 
 **[→]**
 
 ---
 
-## 13. From text predictor to assistant
+## 14. What does "3 billion parameters" mean?
 
-*0:30 · [9:00]*
+*0:50 · [8:25]*
 
-> The fifth concept is training, in three stages.
+> You often hear that a model has 3 billion or 70 billion parameters. What does that mean?
 >
-> Pre-training: the same next-token game, on a huge amount of internet text. The result just continues documents.
+> A parameter is a number the model learned in training. The model is basically these numbers.
 >
-> Instruction tuning: training on examples of requests and good answers, so it learns to follow instructions.
+> In my bigram, the parameters are the counts: about 900. The embedding model has 22 million. Llama 3.2 has 3 billion, and the biggest open models have hundreds of billions. Notice that this is a log scale.
 >
-> Alignment, with RLHF and Constitutional AI, makes it helpful and safe.
+> More parameters can store more patterns, so the model can do more, but it needs more memory and costs more to run.
 >
-> All of this happens once, at the lab, and it's very expensive. What we do as engineers is inference: we use the finished model.
+> That's why the Llama download was about 2 gigabytes: 3 billion numbers, each compressed to about half a byte.
 
 **[→]**
 
 ---
 
-## 14. Plausible text, not true text
+## 15. From text predictor to assistant
 
-*0:35 · [9:35]*
+*0:35 · [9:00]*
 
-> The last concept is limitations, and they all come from the same fact: the model only continues the text it receives.
+> Training means adjusting those parameters, a tiny bit at a time, so the model makes fewer mistakes. It happens in three stages.
 >
-> No memory: every call starts from zero. A chat app sends the whole conversation again every time, and you pay for those tokens.
+> Pre-training: the next-token game on a huge amount of text. That's most of the cost, and the result only completes text.
 >
-> Hallucination: it predicts what sounds right, not what is right. That's what the experiment with the fake Java method tests.
+> Instruction tuning: examples of questions and good answers, so it learns to answer.
 >
-> Knowledge cutoff: the model is frozen when training ends. Anything new has to come through the prompt, tools or RAG.
+> Human feedback: people rate answers and the model learns what they prefer.
+>
+> All of this happens once, at the lab. What we do is inference: we use the finished model.
 
 **[→]**
 
 ---
 
-## 15. What changes in my day-to-day
+## 16. What changes in my day-to-day
 
-*0:20 · [9:55]*
+*0:20 · [9:20]*
 
-> To finish, four things changed how I use these tools.
+> To finish: cost is tokens. Meaning is vectors. Output is sampling. And knowledge is parameters.
 >
-> Cost is tokens. Meaning is vectors. Output is sampling. And plausible is not true.
->
-> If you want to go further, the next step is calling the model from code: through the API, with structured output and tool use.
+> If you want to go further, the next step is calling the model from code, with structured output and tool use.
 >
 > Thank you! Any questions?
 
@@ -284,8 +295,8 @@ A full script for the talk, written to be spoken. It runs about 10 minutes at a 
 
 ## If you're running late
 
-- Slide 8 (attention): say only the first paragraph.
-- Slide 13 (training): name the three stages and skip the details.
-- Slide 11: skip the top-p sentence.
+- Slide 4 (tokenizer): skip the last paragraph.
+- Slide 9 (attention): skip the last paragraph.
+- Slide 15 (training): name the three stages and skip the details.
 
-These save about 40 seconds.
+These save about 35 seconds.
