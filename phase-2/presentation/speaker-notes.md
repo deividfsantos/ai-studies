@@ -1,4 +1,4 @@
-# Phase 2 — Speaker notes
+# How LLMs work under the hood — Speaker notes
 
 About 10 minutes, 15 slides. Concepts take about 5:30 and the four code walkthroughs about 4:20.
 Times are per slide; the running total is in brackets.
@@ -9,7 +9,7 @@ In the deck press **N** to see these notes and a timer under the slide. On the c
 
 *0:15 · [0:15]*
 
-- Phase 2: what happens inside an LLM.
+- Topic: what happens inside an LLM.
 - For each idea I wrote a small Java program. Concept first, then the code.
 
 ## 2. Why does the model answer, fail and cost what it does?
@@ -53,7 +53,7 @@ In the deck press **N** to see these notes and a timer under the slide. On the c
 - An embedding model turns a sentence into a list of numbers (a vector).
 - Sentences with similar meaning point in a similar direction, even with no words in common: "server is down" vs "API is not responding".
 - We compare directions with cosine similarity: 1 = same, 0 = unrelated.
-- This is the foundation of semantic search and RAG (Phase 5).
+- This is the foundation of semantic search and RAG.
 
 ## 7. Embed sentences and compare them
 
@@ -87,7 +87,7 @@ In the deck press **N** to see these notes and a timer under the slide. On the c
 *1:15 · [6:50]*
 
 - Step 1: read the training text two characters at a time: current and next.
-- Step 2: training is just counting, in a map of maps. That's the whole "model". On my README it learned q → u 89% of the time.
+- Step 2: training is just counting, in a map of maps. That's the whole "model". Trained on a README file, it learned q → u 89% of the time.
 - Step 3: temperature is one line: raise each count to the power 1/T. Low T exaggerates the winner, high T flattens.
 - Step 4: weighted random pick. Roll a number up to the total, subtract weights until it runs out. generate() calls this 300 times.
 - An LLM replaces the counting table with a neural network, but the generation loop is the same.
@@ -136,4 +136,4 @@ In the deck press **N** to see these notes and a timer under the slide. On the c
 - Meaning is vectors: search by meaning, not keywords.
 - Output is sampling: choose temperature on purpose.
 - Plausible is not true: ground and verify.
-- Next: Phase 3, calling the model through the API. Thanks, questions?
+- Going further: calling the model from code, with structured output and tool use. Thanks, questions?

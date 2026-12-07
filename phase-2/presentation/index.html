@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Phase 2 — How LLMs work under the hood</title>
+<title>How LLMs work under the hood</title>
 <style>
   :root {
     --paper: #F5F2EA;
@@ -192,20 +192,20 @@
 <section class="slide title-slide" data-time="0:15">
   <div class="stripe"><span>The</span><span> model</span><span> reads</span><span> tokens</span></div>
   <div class="wrap">
-    <div class="kicker">AI Studies · Phase 2</div>
+    <div class="kicker">LLM fundamentals</div>
     <h1>How LLMs work under the hood</h1>
     <p class="sub">6 concepts · 4 Java experiments</p>
   </div>
-  <div class="meta"><span>Deivid · Weeks 3 to 5</span><span>~10 minutes</span></div>
+  <div class="meta"><span>Deivid</span><span>~10 minutes</span></div>
   <aside class="notes"><ul>
-    <li>Phase 2: what happens inside an LLM.</li>
+    <li>Topic: what happens inside an LLM.</li>
     <li>For each idea I wrote a small Java program. Concept first, then the code.</li>
   </ul></aside>
 </section>
 
 <!-- ============ 2 · Agenda ============ -->
 <section class="slide" data-time="0:25">
-  <div class="kicker">The question behind this phase</div>
+  <div class="kicker">The question behind this talk</div>
   <h2>Why does the model answer, fail and cost what it does?</h2>
   <div class="fill" style="--top:250px"><div class="agenda">
     <div class="item">
@@ -385,7 +385,7 @@
     <li>An embedding model turns a sentence into a list of numbers (a vector).</li>
     <li>Sentences with similar meaning point in a similar direction, even with no words in common: "server is down" vs "API is not responding".</li>
     <li>We compare directions with cosine similarity: 1 = same, 0 = unrelated.</li>
-    <li>This is the foundation of semantic search and RAG (Phase 5).</li>
+    <li>This is the foundation of semantic search and RAG.</li>
   </ul></aside>
 </section>
 
@@ -536,7 +536,7 @@ private char sample(Map&lt;Character, Integer&gt; next, double temperature) {
   </div>
   <aside class="notes"><ul>
     <li>Step 1: read the training text two characters at a time: current and next.</li>
-    <li>Step 2: training is just counting, in a map of maps. That's the whole "model". On my README it learned q → u 89% of the time.</li>
+    <li>Step 2: training is just counting, in a map of maps. That's the whole "model". Trained on a README file, it learned q → u 89% of the time.</li>
     <li>Step 3: temperature is one line: raise each count to the power 1/T. Low T exaggerates the winner, high T flattens.</li>
     <li>Step 4: weighted random pick. Roll a number up to the total, subtract weights until it runs out. generate() calls this 300 times.</li>
     <li>An LLM replaces the counting table with a neural network, but the generation loop is the same.</li>
@@ -678,8 +678,8 @@ private char sample(Map&lt;Character, Integer&gt; next, double temperature) {
     </div>
     <div class="col">
       <div class="card" style="background:var(--ink); border-color:var(--ink)">
-        <span class="num" style="color:#F29E74">NEXT · PHASE 3</span>
-        <h3 style="color:#F5F2EA">Using LLMs as an engineer</h3>
+        <span class="num" style="color:#F29E74">GOING FURTHER</span>
+        <h3 style="color:#F5F2EA">Calling the model from code</h3>
         <p style="color:#C9CDD3">Messages API · structured output · tool use</p>
       </div>
       <p style="margin-top:44px; font:600 48px/1 var(--serif)">Questions?</p>
@@ -690,7 +690,7 @@ private char sample(Map&lt;Character, Integer&gt; next, double temperature) {
     <li>Meaning is vectors: search by meaning, not keywords.</li>
     <li>Output is sampling: choose temperature on purpose.</li>
     <li>Plausible is not true: ground and verify.</li>
-    <li>Next: Phase 3, calling the model through the API. Thanks, questions?</li>
+    <li>Going further: calling the model from code, with structured output and tool use. Thanks, questions?</li>
   </ul></aside>
 </section>
 
@@ -747,7 +747,7 @@ private char sample(Map&lt;Character, Integer&gt; next, double temperature) {
     if (s.classList.contains("title-slide")) return;
     var f = document.createElement("div");
     f.className = "footer";
-    f.innerHTML = "<span>Phase 2 · How LLMs work under the hood</span><span>" + (i + 1) + " / " + total + "</span>";
+    f.innerHTML = "<span>How LLMs work under the hood</span><span>" + (i + 1) + " / " + total + "</span>";
     s.appendChild(f);
   });
 

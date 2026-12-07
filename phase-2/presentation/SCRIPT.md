@@ -1,4 +1,4 @@
-# Phase 2 — What to say on each slide
+# How LLMs work under the hood — What to say on each slide
 
 A full script for the talk, written to be spoken. It runs about 10 minutes at a normal speaking pace (around 1,400 words). If you speak slowly, use the cuts at the end.
 
@@ -12,7 +12,7 @@ A full script for the talk, written to be spoken. It runs about 10 minutes at a 
 
 *0:15 · [0:15]*
 
-> Hi everyone. Today I'll talk about Phase 2 of my AI studies: how large language models work under the hood.
+> Hi everyone. Today I'll talk about how large language models work under the hood.
 >
 > I'll cover six concepts. For four of them I wrote a small Java program, so after each idea I'll show you the code.
 
@@ -24,7 +24,7 @@ A full script for the talk, written to be spoken. It runs about 10 minutes at a 
 
 *0:25 · [0:40]*
 
-> This whole phase is about one question: why does the model answer, fail and cost what it does?
+> This talk is about one question: why does the model answer, fail and cost what it does?
 >
 > These are the six concepts: tokens, embeddings, attention, next-token prediction, training and limitations.
 >
@@ -100,7 +100,7 @@ A full script for the talk, written to be spoken. It runs about 10 minutes at a 
 >
 > The important property is this: sentences with similar meaning point in a similar direction. "The server is down" and "The API is not responding" don't share any important word, but they point almost the same way. A sentence about a bakery points somewhere else.
 >
-> We measure that angle with cosine similarity. This is the base of semantic search and RAG, which I'll study in Phase 5.
+> We measure that angle with cosine similarity. This is the base of semantic search and RAG.
 
 **[→]**
 
@@ -176,7 +176,7 @@ A full script for the talk, written to be spoken. It runs about 10 minutes at a 
 
 **[→ step 2]**
 
-> And training is just counting, in a map of maps: how many times each character follows another. That's the whole model. Trained on my README, it learned that after "q" comes "u" 89% of the time.
+> And training is just counting, in a map of maps: how many times each character follows another. That's the whole model. Trained on a README file, it learned that after "q" comes "u" 89% of the time.
 
 **[→ step 3]**
 
@@ -276,7 +276,7 @@ A full script for the talk, written to be spoken. It runs about 10 minutes at a 
 >
 > Cost is tokens. Meaning is vectors. Output is sampling. And plausible is not true.
 >
-> Next is Phase 3: calling the model through the API, with structured output and tool use.
+> If you want to go further, the next step is calling the model from code: through the API, with structured output and tool use.
 >
 > Thank you! Any questions?
 

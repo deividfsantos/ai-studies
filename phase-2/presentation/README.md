@@ -1,6 +1,6 @@
-# Phase 2 presentation
+# How LLMs work under the hood
 
-A 10-minute talk in English about Phase 2 (how LLMs work under the hood): six concepts, plus a walkthrough of the code from the four experiments. The code is explained, not run.
+A 10-minute talk in English about how LLMs work under the hood: six concepts, plus a walkthrough of the code from the four experiments. The code is explained, not run.
 
 | File | What it is |
 | --- | --- |
