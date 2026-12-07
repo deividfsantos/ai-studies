@@ -160,6 +160,8 @@ Roteiro completo da apresentação, escrito para ser falado. Leva cerca de 8 min
 > Em "The server crashed because it ran out of memory", quando o modelo lê "it", ele dá um peso para cada token anterior. "server" recebe a maior parte da atenção, então o modelo sabe a que "it" se refere.
 >
 > Ele só olha para trás, nunca para frente. E um transformer faz isso com milhares de tokens, em muitas camadas.
+>
+> Ele não está simulando um texto sendo digitado, ele esta realmente pensando qual a proxima palavra que vai ser utilizada.
 
 **[→]**
 
