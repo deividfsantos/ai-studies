@@ -1,6 +1,6 @@
 # How LLMs work
 
-A talk of under 9 minutes in English: six concepts, plus a walkthrough of the code from four small Java experiments. The code is explained, not run.
+A talk of about 8 minutes in English: six concepts, plus a walkthrough of the code from three small Java experiments. The code is explained, not run.
 
 | File | What it is |
 | --- | --- |
@@ -9,7 +9,7 @@ A talk of under 9 minutes in English: six concepts, plus a walkthrough of the co
 | `SCRIPT.md` | Full script: what to say on each slide and at each code step. |
 | `SCRIPT-pt-BR.md` | The same script in Brazilian Portuguese. |
 | `speaker-notes.md` | Short talking points for each slide, with a target time. |
-| `code/` | The four Java programs shown in the walkthroughs. |
+| `code/` | The three Java programs shown in the walkthroughs. |
 
 ## Structure
 
@@ -19,9 +19,9 @@ A talk of under 9 minutes in English: six concepts, plus a walkthrough of the co
 | 3–6 | Tokens: what they are, who defines them, results, code | 2:25 |
 | 7–8 | Embeddings and code | 1:30 |
 | 9 | Attention | 0:30 |
-| 10–13 | Next token, temperature, bigram code, real LLM code | 2:55 |
-| 14 | Training | 0:35 |
-| 15 | Takeaways | 0:20 |
+| 10–12 | Next token, temperature, bigram code | 2:25 |
+| 13 | Training | 0:35 |
+| 14 | Takeaways | 0:20 |
 
 ## Presenting
 

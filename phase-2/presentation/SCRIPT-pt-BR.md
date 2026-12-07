@@ -2,7 +2,7 @@
 
 Tradução de `SCRIPT.md`. Os slides estão em inglês, então as frases de exemplo que aparecem na tela continuam em inglês.
 
-Roteiro completo da apresentação, escrito para ser falado. Leva cerca de 8 minutos e 50 segundos num ritmo normal de fala, o que deixa tempo para perguntas dentro dos 10 minutos. Se você fala devagar, use os cortes do final.
+Roteiro completo da apresentação, escrito para ser falado. Leva cerca de 8 minutos e 20 segundos num ritmo normal de fala, o que deixa tempo para perguntas dentro dos 10 minutos. Se você fala devagar, use os cortes do final.
 
 - **[→]** significa ir para o próximo slide.
 - Nos slides de código, os passos estão numerados no código e na lista à direita. **(passo N)** mostra de qual parte numerada você está falando, para você apontar para ela.
@@ -17,7 +17,7 @@ Roteiro completo da apresentação, escrito para ser falado. Leva cerca de 8 min
 
 > Oi, pessoal. Hoje eu vou falar sobre como os grandes modelos de linguagem funcionam.
 >
-> Vou passar por seis conceitos, e para quatro deles eu escrevi um pequeno programa em Java, então vocês também vão ver um pouco de código.
+> Vou passar por seis conceitos, e escrevi três pequenos programas em Java para mostrar alguns deles, então vocês também vão ver um pouco de código.
 
 **[→]**
 
@@ -231,31 +231,9 @@ Roteiro completo da apresentação, escrito para ser falado. Leva cerca de 8 min
 
 ---
 
-## 13. Explicando o código: um LLM de verdade
+## 13. De previsor de texto a assistente
 
-*0:30 · [7:55]*
-
-> Esta é a mesma ideia com um modelo de verdade, o Llama 3.2.
-
-**(passo 1)**
-
-> Um prompt com muitas respostas boas: sugerir um nome para uma biblioteca que lê logs.
-
-**(passo 2)**
-
-> Eu mando cinco vezes com temperatura 0 e cinco vezes com 1. Com 0, as respostas se repetem; com 1, elas mudam.
-
-**(passo 3)**
-
-> E a temperatura é só um campo na requisição.
-
-**[→]**
-
----
-
-## 14. De previsor de texto a assistente
-
-*0:35 · [8:30]*
+*0:35 · [8:00]*
 
 > Treinar significa ajustar o modelo um pouquinho de cada vez, com uma quantidade enorme de exemplos, para ele errar menos. Isso acontece em três etapas.
 >
@@ -271,9 +249,9 @@ Roteiro completo da apresentação, escrito para ser falado. Leva cerca de 8 min
 
 ---
 
-## 15. O que muda no meu dia a dia
+## 14. O que muda no meu dia a dia
 
-*0:20 · [8:50]*
+*0:20 · [8:20]*
 
 > Para fechar: custo é token. Significado é vetor. E resposta é sorteio.
 >
@@ -287,6 +265,6 @@ Roteiro completo da apresentação, escrito para ser falado. Leva cerca de 8 min
 
 - Slide 4 (tokenizer): pule o último parágrafo.
 - Slide 9 (atenção): pule o último parágrafo.
-- Slide 14 (treinamento): cite as três etapas e pule os detalhes.
+- Slide 13 (treinamento): cite as três etapas e pule os detalhes.
 
 Isso economiza cerca de 35 segundos.

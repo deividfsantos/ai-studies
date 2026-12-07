@@ -209,7 +209,7 @@
   <div class="wrap">
     <div class="kicker">LLM fundamentals</div>
     <h1>How LLMs work</h1>
-    <p class="sub">6 concepts · 4 Java experiments</p>
+    <p class="sub">6 concepts · 3 Java experiments</p>
   </div>
   <div class="meta"><span>Deivid</span><span></span></div>
   <aside class="notes"><ul>
@@ -241,7 +241,7 @@
     </div>
     <div class="item">
       <svg width="76" height="76" viewBox="0 0 76 76"><rect x="30" y="4" width="16" height="48" rx="8" fill="#F3D9CC" stroke="#C8471B" stroke-width="3"/><rect x="35" y="22" width="6" height="34" rx="3" fill="#C8471B"/><circle cx="38" cy="60" r="12" fill="#C8471B"/></svg>
-      <div><span class="n">05</span><h3>Temperature</h3><span class="exp">02-bigram · 04-sampling</span></div>
+      <div><span class="n">05</span><h3>Temperature</h3><span class="exp">02-bigram</span></div>
     </div>
     <div class="item">
       <svg width="76" height="76" viewBox="0 0 76 76"><rect x="4" y="50" width="20" height="20" rx="3" fill="#B5AE9F"/><rect x="28" y="30" width="20" height="40" rx="3" fill="#1E6B66"/><rect x="52" y="8" width="20" height="62" rx="3" fill="#C8471B"/></svg>
@@ -250,7 +250,7 @@
   </div></div>
   <aside class="notes"><ul>
     <li>One question: what happens between the prompt and the answer?</li>
-    <li>Six concepts. Four have a small Java experiment; attention and training are intuition only.</li>
+    <li>Six concepts, with three small Java experiments; attention and training are intuition only.</li>
     <li>All plain Java 21, local models, no API key.</li>
   </ul></aside>
 </section>
@@ -633,43 +633,7 @@ private char sample(Map&lt;Character, Integer&gt; next, double temperature) {
   </ul></aside>
 </section>
 
-<!-- ============ 13 · Code: Sampling ============ -->
-<section class="slide codeslide" data-time="0:30">
-  <div class="kicker">Code walkthrough · 04</div>
-  <h2>Same idea with a real LLM</h2>
-  <div class="walk">
-<pre class="code"><span class="file"><span>code/SamplingExperiment.java</span><span>lines 24–25, 44–50, 66–70</span></span>⟦1⟧private static final String TEMPERATURE_PROMPT =
-⟦1⟧    "Suggest a name for a Java library that parses log files. "
-⟦1⟧  + "Answer with the name only.";
-⋮
-⟦2⟧for (int run = 1; run &lt;= RUNS; run++) {          // RUNS = 5
-⟦2⟧    String cold = ask(client, TEMPERATURE_PROMPT, 0.0);
-⟦2⟧    String hot = ask(client, TEMPERATURE_PROMPT, 1.0);
-⟦2⟧}
-⋮
-private static String ask(HttpClient client, String prompt,
-                          double temperature) throws Exception {
-    String body = """
-        {"model": "%s", "prompt": "%s", "stream": false,
-⟦3⟧         "options": {"temperature": %s, "num_predict": 300}}"""
-⟦3⟧        .formatted(MODEL, escapeJson(prompt), temperature);</pre>
-    <div style="flex:1">
-      <ol class="steps">
-        <li><span class="n">1</span><div>One prompt, many good answers</div></li>
-        <li><span class="n">2</span><div>5 runs at T = 0, 5 at T = 1<small>T = 0 repeats · T = 1 varies</small></div></li>
-        <li><span class="n">3</span><div>Temperature is one field in the request<small>Same HTTP call as experiment 01</small></div></li>
-      </ol>
-      <p class="walk-hint">Press → to step through</p>
-    </div>
-  </div>
-  <aside class="notes"><ul>
-    <li>Step 1: a prompt with many valid answers: name a log parsing library.</li>
-    <li>Step 2: same prompt 5 times at temperature 0 and 5 times at 1. At 0 it should repeat itself; at 1 it should vary.</li>
-    <li>Step 3: temperature is only a field in the request JSON. Same HTTP call as experiment 1.</li>
-  </ul></aside>
-</section>
-
-<!-- ============ 14 · Training ============ -->
+<!-- ============ 13 · Training ============ -->
 <section class="slide" data-time="0:35">
   <div class="kicker">06 · Training</div>
   <h2>From text predictor to assistant</h2>
@@ -690,7 +654,7 @@ private static String ask(HttpClient client, String prompt,
   </ul></aside>
 </section>
 
-<!-- ============ 15 · Takeaways ============ -->
+<!-- ============ 14 · Takeaways ============ -->
 <section class="slide" data-time="0:20">
   <div class="kicker">Takeaways</div>
   <h2>What changes in my day-to-day</h2>
@@ -704,9 +668,9 @@ private static String ask(HttpClient client, String prompt,
     </div>
     <div class="col">
       <div class="card" style="background:var(--ink); border-color:var(--ink)">
-        <span class="num" style="color:#F29E74">4 EXPERIMENTS</span>
+        <span class="num" style="color:#F29E74">3 EXPERIMENTS</span>
         <h3 style="color:#F5F2EA">Plain Java, local models, no API key</h3>
-        <p style="color:#C9CDD3">Token counting · Embeddings · Bigram · Temperature</p>
+        <p style="color:#C9CDD3">Token counting · Embeddings · Bigram model</p>
       </div>
       <p style="margin-top:44px; font:600 48px/1 var(--serif)">Questions?</p>
     </div>

@@ -1,6 +1,6 @@
 # How LLMs work — Speaker notes
 
-About 8:50, 15 slides. Short talking points per slide; the full script is in `SCRIPT.md` (English) and `SCRIPT-pt-BR.md` (Portuguese).
+About 8:20, 14 slides. Short talking points per slide; the full script is in `SCRIPT.md` (English) and `SCRIPT-pt-BR.md` (Portuguese).
 Times are per slide; the running total is in brackets. On the code slides, each point matches a numbered step on the slide.
 
 ## 1. How LLMs work
@@ -15,7 +15,7 @@ Times are per slide; the running total is in brackets. On the code slides, each 
 *0:20 · [0:35]*
 
 - One question: what happens between the prompt and the answer?
-- Six concepts. Four have a small Java experiment; attention and training are intuition only.
+- Six concepts, with three small Java experiments; attention and training are intuition only.
 - All plain Java 21, local models, no API key.
 
 ## 3. Models read tokens, not words
@@ -111,17 +111,9 @@ Times are per slide; the running total is in brackets. On the code slides, each 
 - Step 4: weighted random pick. Roll a number up to the total, subtract weights until it runs out. generate() calls this 300 times.
 - An LLM replaces the counting table with a neural network, but the generation loop is the same.
 
-## 13. Same idea with a real LLM
+## 13. From text predictor to assistant
 
-*0:30 · [7:55]*
-
-- Step 1: a prompt with many valid answers: name a log parsing library.
-- Step 2: same prompt 5 times at temperature 0 and 5 times at 1. At 0 it should repeat itself; at 1 it should vary.
-- Step 3: temperature is only a field in the request JSON. Same HTTP call as experiment 1.
-
-## 14. From text predictor to assistant
-
-*0:35 · [8:30]*
+*0:35 · [8:00]*
 
 - Training adjusts the model a tiny bit at a time, with huge amounts of examples, so it makes fewer mistakes.
 - Pre-training: the next-token game on a huge amount of text. Most of the cost. The result only continues text.
@@ -129,9 +121,9 @@ Times are per slide; the running total is in brackets. On the code slides, each 
 - Human feedback (RLHF): people rate answers and the model learns what they prefer.
 - All done once by the lab. We only use the finished model: inference.
 
-## 15. What changes in my day-to-day
+## 14. What changes in my day-to-day
 
-*0:20 · [8:50]*
+*0:20 · [8:20]*
 
 - Cost is tokens: measure them, choose formats.
 - Meaning is vectors: search by meaning, not keywords.

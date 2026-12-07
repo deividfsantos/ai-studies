@@ -1,6 +1,6 @@
 # How LLMs work — What to say on each slide
 
-A full script for the talk, written to be spoken. It runs about 8 minutes 50 seconds at a normal speaking pace, which leaves time for questions inside 10 minutes. If you speak slowly, use the cuts at the end.
+A full script for the talk, written to be spoken. It runs about 8 minutes 20 seconds at a normal speaking pace, which leaves time for questions inside 10 minutes. If you speak slowly, use the cuts at the end.
 
 - **[→]** means go to the next slide.
 - On the code slides, the steps are numbered on the code and in the list on the right. **(step N)** shows which numbered part you're talking about, so you can point at it.
@@ -15,7 +15,7 @@ A full script for the talk, written to be spoken. It runs about 8 minutes 50 sec
 
 > Hi everyone. Today I'll talk about how large language models work.
 >
-> I'll go through six concepts, and for four of them I wrote a small Java program, so you'll see some code too.
+> I'll go through six concepts, and I wrote three small Java programs to show some of them, so you'll see some code too.
 
 **[→]**
 
@@ -229,31 +229,9 @@ A full script for the talk, written to be spoken. It runs about 8 minutes 50 sec
 
 ---
 
-## 13. Code walkthrough: a real LLM
+## 13. From text predictor to assistant
 
-*0:30 · [7:55]*
-
-> Here's the same idea with a real model, Llama 3.2.
-
-**(step 1)**
-
-> One prompt with many good answers: suggest a name for a log parsing library.
-
-**(step 2)**
-
-> I send it five times at temperature 0 and five times at 1. At 0 the answers repeat; at 1 they change.
-
-**(step 3)**
-
-> And temperature is just one field in the request.
-
-**[→]**
-
----
-
-## 14. From text predictor to assistant
-
-*0:35 · [8:30]*
+*0:35 · [8:00]*
 
 > Training means adjusting the model a tiny bit at a time, with huge amounts of examples, so it makes fewer mistakes. It happens in three stages.
 >
@@ -269,9 +247,9 @@ A full script for the talk, written to be spoken. It runs about 8 minutes 50 sec
 
 ---
 
-## 15. What changes in my day-to-day
+## 14. What changes in my day-to-day
 
-*0:20 · [8:50]*
+*0:20 · [8:20]*
 
 > To finish: cost is tokens. Meaning is vectors. And output is sampling.
 >
@@ -285,6 +263,6 @@ A full script for the talk, written to be spoken. It runs about 8 minutes 50 sec
 
 - Slide 4 (tokenizer): skip the last paragraph.
 - Slide 9 (attention): skip the last paragraph.
-- Slide 14 (training): name the three stages and skip the details.
+- Slide 13 (training): name the three stages and skip the details.
 
 These save about 35 seconds.
