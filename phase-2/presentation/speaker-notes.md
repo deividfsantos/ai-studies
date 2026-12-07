@@ -1,6 +1,6 @@
 # How LLMs work under the hood — Speaker notes
 
-About 9:20, 16 slides. Short talking points per slide; the full script is in `SCRIPT.md` (English) and `SCRIPT-pt-BR.md` (Portuguese).
+About 8:30, 15 slides. Short talking points per slide; the full script is in `SCRIPT.md` (English) and `SCRIPT-pt-BR.md` (Portuguese).
 Times are per slide; the running total is in brackets. On the code slides, each point matches a numbered step on the slide.
 
 ## 1. How LLMs work under the hood
@@ -15,7 +15,7 @@ Times are per slide; the running total is in brackets. On the code slides, each 
 *0:20 · [0:35]*
 
 - One question: what happens between the prompt and the answer?
-- Six concepts. Four have a small Java experiment; attention, parameters and training are intuition only.
+- Six concepts. Four have a small Java experiment; attention and training are intuition only.
 - All plain Java 21, local models, no API key.
 
 ## 3. Models read tokens, not words
@@ -118,32 +118,21 @@ Times are per slide; the running total is in brackets. On the code slides, each 
 - Step 2: same prompt 5 times at temperature 0 and 5 times at 1. At 0 it should repeat itself; at 1 it should vary.
 - Step 3: temperature is only a field in the request JSON. Same HTTP call as experiment 1.
 
-## 14. What does “3 billion parameters” mean?
+## 14. From text predictor to assistant
 
-*0:50 · [8:25]*
+*0:35 · [8:10]*
 
-- A parameter is a number inside the model that training adjusted. The model is these numbers.
-- In the bigram, the parameters are the counts: about 30 × 30 = 900. In an LLM, they are the weights of the neural network.
-- The embedding model has 22 million; llama3.2 has 3 billion; the biggest open models have hundreds of billions.
-- More parameters can store more patterns, so better answers, but more memory and slower and more expensive to run.
-- That's why the llama3.2 download is about 2 GB: 3 billion numbers, each compressed to about half a byte.
-
-## 15. From text predictor to assistant
-
-*0:35 · [9:00]*
-
-- Training means adjusting the parameters, a tiny bit at a time, so the model makes fewer mistakes.
+- Training adjusts the model a tiny bit at a time, with huge amounts of examples, so it makes fewer mistakes.
 - Pre-training: the next-token game on a huge amount of text. Most of the cost. The result only continues text.
 - Instruction tuning: examples of questions with good answers, so it learns to answer.
 - Human feedback (RLHF): people rate answers and the model learns what they prefer.
 - All done once by the lab. We only use the finished model: inference.
 
-## 16. What changes in my day-to-day
+## 15. What changes in my day-to-day
 
-*0:20 · [9:20]*
+*0:20 · [8:30]*
 
 - Cost is tokens: measure them, choose formats.
 - Meaning is vectors: search by meaning, not keywords.
 - Output is sampling: choose the temperature on purpose.
-- Knowledge is parameters: numbers adjusted in training.
 - Going further: calling the model from code, with structured output and tool use. Thanks, questions?

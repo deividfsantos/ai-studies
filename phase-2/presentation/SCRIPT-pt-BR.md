@@ -2,7 +2,7 @@
 
 Tradução de `SCRIPT.md`. Os slides estão em inglês, então as frases de exemplo que aparecem na tela continuam em inglês.
 
-Roteiro completo da apresentação, escrito para ser falado. Leva cerca de 9 minutos e 20 segundos num ritmo normal de fala, o que deixa uma folga dentro dos 10 minutos. Se você fala devagar, use os cortes do final.
+Roteiro completo da apresentação, escrito para ser falado. Leva cerca de 8 minutos e 30 segundos num ritmo normal de fala, o que deixa tempo para perguntas dentro dos 10 minutos. Se você fala devagar, use os cortes do final.
 
 - **[→]** significa ir para o próximo slide.
 - Nos slides de código, os passos estão numerados no código e na lista à direita. **(passo N)** mostra de qual parte numerada você está falando, para você apontar para ela.
@@ -29,7 +29,7 @@ Roteiro completo da apresentação, escrito para ser falado. Leva cerca de 9 min
 
 > A pergunta por trás desta apresentação é: o que acontece entre o momento em que eu mando um prompt e o momento em que a resposta volta?
 >
-> Estes são os seis conceitos. Os experimentos em Java rodam localmente, sem API key. Atenção, parâmetros e treinamento são só intuição.
+> Estes são os seis conceitos. Os experimentos em Java rodam localmente, sem API key. Atenção e treinamento são só intuição.
 
 **[→]**
 
@@ -247,29 +247,11 @@ Roteiro completo da apresentação, escrito para ser falado. Leva cerca de 9 min
 
 ---
 
-## 14. O que significa "3 bilhões de parâmetros"?
+## 14. De previsor de texto a assistente
 
-*0:50 · [8:25]*
+*0:35 · [8:10]*
 
-> Vocês sempre ouvem que um modelo tem 3 bilhões ou 70 bilhões de parâmetros. O que isso significa?
->
-> Um parâmetro é um número que o modelo aprendeu no treinamento. O modelo é, basicamente, esses números.
->
-> No meu bigrama, os parâmetros são as contagens: cerca de 900. O modelo de embeddings tem 22 milhões. O Llama 3.2 tem 3 bilhões, e os maiores modelos abertos têm centenas de bilhões. Reparem que a escala é logarítmica.
->
-> Mais parâmetros guardam mais padrões, então o modelo consegue fazer mais, mas precisa de mais memória e custa mais para rodar.
->
-> É por isso que o download do Llama tinha cerca de 2 gigabytes: 3 bilhões de números, cada um comprimido para mais ou menos meio byte.
-
-**[→]**
-
----
-
-## 15. De previsor de texto a assistente
-
-*0:35 · [9:00]*
-
-> Treinar significa ajustar esses parâmetros, um pouquinho de cada vez, para o modelo errar menos. Isso acontece em três etapas.
+> Treinar significa ajustar o modelo um pouquinho de cada vez, com uma quantidade enorme de exemplos, para ele errar menos. Isso acontece em três etapas.
 >
 > Pré-treinamento: o jogo de prever o próximo token numa quantidade enorme de texto. É a maior parte do custo, e o resultado só completa texto.
 >
@@ -283,11 +265,11 @@ Roteiro completo da apresentação, escrito para ser falado. Leva cerca de 9 min
 
 ---
 
-## 16. O que muda no meu dia a dia
+## 15. O que muda no meu dia a dia
 
-*0:20 · [9:20]*
+*0:20 · [8:30]*
 
-> Para fechar: custo é token. Significado é vetor. Resposta é sorteio. E conhecimento é parâmetro.
+> Para fechar: custo é token. Significado é vetor. E resposta é sorteio.
 >
 > Se você quiser ir além, o próximo passo é chamar o modelo pelo código, com saída estruturada e uso de ferramentas.
 >
@@ -299,6 +281,6 @@ Roteiro completo da apresentação, escrito para ser falado. Leva cerca de 9 min
 
 - Slide 4 (tokenizer): pule o último parágrafo.
 - Slide 9 (atenção): pule o último parágrafo.
-- Slide 15 (treinamento): cite as três etapas e pule os detalhes.
+- Slide 14 (treinamento): cite as três etapas e pule os detalhes.
 
 Isso economiza cerca de 35 segundos.

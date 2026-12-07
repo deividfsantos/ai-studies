@@ -167,13 +167,6 @@
   .tcol pre { margin: 0; font: 22px/1.35 var(--mono); background: var(--paper); border-radius: 8px; padding: 10px 12px; white-space: pre-wrap; }
   .trule { margin-top: 30px; font-size: 28px; text-align: center; }
   .trule .sep { color: var(--faint); padding: 0 14px; }
-  /* ---------- parameters ---------- */
-  .params { margin-top: 18px; }
-  .prow { display: grid; grid-template-columns: 250px 1fr 230px; gap: 18px; align-items: center; padding: 16px 0; border-bottom: 1px solid var(--rule); font-size: 24px; }
-  .prow small { display: block; font-size: 16px; color: var(--muted); margin-top: 3px; }
-  .prow .b { height: 30px; background: var(--teal); border-radius: 3px; }
-  .prow .b.warn { background: var(--accent); }
-  .prow .v { font: 600 22px/1 var(--mono); }
   /* ---------- pipeline ---------- */
   .pipeline { display: grid; grid-template-columns: 1fr 64px 1fr 64px 1fr; align-items: stretch; }
   .pipeline .bigarrow { display: flex; align-items: center; justify-content: center; }
@@ -238,11 +231,11 @@
     </div>
     <div class="item">
       <svg width="76" height="76" viewBox="0 0 76 76"><rect x="4" y="10" width="68" height="12" rx="2" fill="#C8471B"/><rect x="4" y="30" width="40" height="12" rx="2" fill="#1E6B66"/><rect x="4" y="50" width="22" height="12" rx="2" fill="#1E6B66"/></svg>
-      <div><span class="n">04</span><h3>Next token &amp; temperature</h3><span class="exp">02-bigram · 04-sampling</span></div>
+      <div><span class="n">04</span><h3>Next token</h3><span class="exp">02-bigram</span></div>
     </div>
     <div class="item">
-      <svg width="76" height="76" viewBox="0 0 76 76"><circle cx="14" cy="14" r="8" fill="#C8471B"/><circle cx="14" cy="38" r="8" fill="#1E6B66"/><circle cx="14" cy="62" r="8" fill="#C8471B"/><circle cx="38" cy="14" r="8" fill="#1E6B66"/><circle cx="38" cy="38" r="8" fill="#C8471B"/><circle cx="38" cy="62" r="8" fill="#1E6B66"/><circle cx="62" cy="14" r="8" fill="#C8471B"/><circle cx="62" cy="38" r="8" fill="#1E6B66"/><circle cx="62" cy="62" r="8" fill="#C8471B"/></svg>
-      <div><span class="n">05</span><h3>Parameters</h3><span class="exp none">intuition</span></div>
+      <svg width="76" height="76" viewBox="0 0 76 76"><rect x="30" y="4" width="16" height="48" rx="8" fill="#F3D9CC" stroke="#C8471B" stroke-width="3"/><rect x="35" y="22" width="6" height="34" rx="3" fill="#C8471B"/><circle cx="38" cy="60" r="12" fill="#C8471B"/></svg>
+      <div><span class="n">05</span><h3>Temperature</h3><span class="exp">02-bigram · 04-sampling</span></div>
     </div>
     <div class="item">
       <svg width="76" height="76" viewBox="0 0 76 76"><rect x="4" y="50" width="20" height="20" rx="3" fill="#B5AE9F"/><rect x="28" y="30" width="20" height="40" rx="3" fill="#1E6B66"/><rect x="52" y="8" width="20" height="62" rx="3" fill="#C8471B"/></svg>
@@ -251,7 +244,7 @@
   </div></div>
   <aside class="notes"><ul>
     <li>One question: what happens between the prompt and the answer?</li>
-    <li>Six concepts. Four have a small Java experiment; attention, parameters and training are intuition only.</li>
+    <li>Six concepts. Four have a small Java experiment; attention and training are intuition only.</li>
     <li>All plain Java 21, local models, no API key.</li>
   </ul></aside>
 </section>
@@ -592,7 +585,7 @@ private char sample(Map&lt;Character, Integer&gt; next, double temperature) {
 
 <!-- ============ 12 · Temperature ============ -->
 <section class="slide" data-time="0:40">
-  <div class="kicker">04 · Temperature</div>
+  <div class="kicker">05 · Temperature</div>
   <h2>How random is the next pick?</h2>
   <div class="fill"><div class="temps">
     <div class="tcol">
@@ -664,39 +657,7 @@ private static String ask(HttpClient client, String prompt,
   </ul></aside>
 </section>
 
-<!-- ============ 14 · Parameters ============ -->
-<section class="slide" data-time="0:50">
-  <div class="kicker">05 · Parameters</div>
-  <h2>What does “3 billion parameters” mean?</h2>
-  <div class="fill"><div class="row" style="align-items:center; gap:60px">
-    <div style="width:820px; flex:none">
-      <span class="tag">Number of parameters · log scale</span>
-      <div class="params">
-        <div class="prow"><div><b>Bigram model</b><small>experiment 02</small></div><div class="b" style="width:24.6%"></div><span class="v">~900</span></div>
-        <div class="prow"><div><b>Embedding model</b><small>experiment 03</small></div><div class="b" style="width:61.2%"></div><span class="v">22 million</span></div>
-        <div class="prow"><div><b>llama3.2</b><small>experiments 01 and 04</small></div><div class="b warn" style="width:79.0%"></div><span class="v">3 billion</span></div>
-        <div class="prow"><div><b>Biggest open models</b><small>public weights</small></div><div class="b" style="width:96.7%"></div><span class="v">100s of billions</span></div>
-      </div>
-    </div>
-    <div class="col">
-      <ul class="points" style="font-size:30px">
-        <li>A <b>parameter</b> is a number the model learned</li>
-        <li>Bigram: the counts · LLM: the network’s weights</li>
-        <li>More parameters <span class="arrow-r">→</span> more ability, more cost</li>
-        <li>3 billion numbers <span class="arrow-r">→</span> a ~2 GB file</li>
-      </ul>
-    </div>
-  </div></div>
-  <aside class="notes"><ul>
-    <li>A parameter is a number inside the model that training adjusted. The model is these numbers.</li>
-    <li>In the bigram, the parameters are the counts: about 30 × 30 = 900. In an LLM, they are the weights of the neural network.</li>
-    <li>The embedding model has 22 million; llama3.2 has 3 billion; the biggest open models have hundreds of billions.</li>
-    <li>More parameters can store more patterns, so better answers, but more memory and slower and more expensive to run.</li>
-    <li>That's why the llama3.2 download is about 2 GB: 3 billion numbers, each compressed to about half a byte.</li>
-  </ul></aside>
-</section>
-
-<!-- ============ 15 · Training ============ -->
+<!-- ============ 14 · Training ============ -->
 <section class="slide" data-time="0:35">
   <div class="kicker">06 · Training</div>
   <h2>From text predictor to assistant</h2>
@@ -707,9 +668,9 @@ private static String ask(HttpClient client, String prompt,
     <div class="bigarrow">→</div>
     <div class="card"><span class="num">STAGE 3</span><h3>Human feedback</h3><p>People rate answers; it learns what they prefer</p><div class="out">→ helpful and safe</div></div>
   </div>
-  <p style="margin-top:48px; font-size:30px">Every stage adjusts the <b>parameters</b>. Done once, at the lab. <span class="muted">We only use the result:</span> <b>inference</b>.</p></div>
+  <p style="margin-top:48px; font-size:30px">Done once, at the lab, and very expensive. <span class="muted">We only use the result:</span> <b>inference</b>.</p></div>
   <aside class="notes"><ul>
-    <li>Training means adjusting the parameters, a tiny bit at a time, so the model makes fewer mistakes.</li>
+    <li>Training adjusts the model a tiny bit at a time, with huge amounts of examples, so it makes fewer mistakes.</li>
     <li>Pre-training: the next-token game on a huge amount of text. Most of the cost. The result only continues text.</li>
     <li>Instruction tuning: examples of questions with good answers, so it learns to answer.</li>
     <li>Human feedback (RLHF): people rate answers and the model learns what they prefer.</li>
@@ -717,7 +678,7 @@ private static String ask(HttpClient client, String prompt,
   </ul></aside>
 </section>
 
-<!-- ============ 16 · Takeaways ============ -->
+<!-- ============ 15 · Takeaways ============ -->
 <section class="slide" data-time="0:20">
   <div class="kicker">Takeaways</div>
   <h2>What changes in my day-to-day</h2>
@@ -727,7 +688,6 @@ private static String ask(HttpClient client, String prompt,
         <li><b>Cost</b> is tokens</li>
         <li><b>Meaning</b> is vectors</li>
         <li><b>Output</b> is sampling</li>
-        <li><b>Knowledge</b> is parameters</li>
       </ul>
     </div>
     <div class="col">
@@ -743,7 +703,6 @@ private static String ask(HttpClient client, String prompt,
     <li>Cost is tokens: measure them, choose formats.</li>
     <li>Meaning is vectors: search by meaning, not keywords.</li>
     <li>Output is sampling: choose the temperature on purpose.</li>
-    <li>Knowledge is parameters: numbers adjusted in training.</li>
     <li>Going further: calling the model from code, with structured output and tool use. Thanks, questions?</li>
   </ul></aside>
 </section>

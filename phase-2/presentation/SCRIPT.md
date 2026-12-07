@@ -1,6 +1,6 @@
 # How LLMs work under the hood — What to say on each slide
 
-A full script for the talk, written to be spoken. It runs about 9 minutes 20 seconds at a normal speaking pace, which leaves some room inside 10 minutes. If you speak slowly, use the cuts at the end.
+A full script for the talk, written to be spoken. It runs about 8 minutes 30 seconds at a normal speaking pace, which leaves time for questions inside 10 minutes. If you speak slowly, use the cuts at the end.
 
 - **[→]** means go to the next slide.
 - On the code slides, the steps are numbered on the code and in the list on the right. **(step N)** shows which numbered part you're talking about, so you can point at it.
@@ -27,7 +27,7 @@ A full script for the talk, written to be spoken. It runs about 9 minutes 20 sec
 
 > The question behind this talk is: what happens between the moment I send a prompt and the moment the answer comes back?
 >
-> These are the six concepts. The Java experiments run locally, with no API key. Attention, parameters and training are intuition only.
+> These are the six concepts. The Java experiments run locally, with no API key. Attention and training are intuition only.
 
 **[→]**
 
@@ -245,29 +245,11 @@ A full script for the talk, written to be spoken. It runs about 9 minutes 20 sec
 
 ---
 
-## 14. What does "3 billion parameters" mean?
+## 14. From text predictor to assistant
 
-*0:50 · [8:25]*
+*0:35 · [8:10]*
 
-> You often hear that a model has 3 billion or 70 billion parameters. What does that mean?
->
-> A parameter is a number the model learned in training. The model is basically these numbers.
->
-> In my bigram, the parameters are the counts: about 900. The embedding model has 22 million. Llama 3.2 has 3 billion, and the biggest open models have hundreds of billions. Notice that this is a log scale.
->
-> More parameters can store more patterns, so the model can do more, but it needs more memory and costs more to run.
->
-> That's why the Llama download was about 2 gigabytes: 3 billion numbers, each compressed to about half a byte.
-
-**[→]**
-
----
-
-## 15. From text predictor to assistant
-
-*0:35 · [9:00]*
-
-> Training means adjusting those parameters, a tiny bit at a time, so the model makes fewer mistakes. It happens in three stages.
+> Training means adjusting the model a tiny bit at a time, with huge amounts of examples, so it makes fewer mistakes. It happens in three stages.
 >
 > Pre-training: the next-token game on a huge amount of text. That's most of the cost, and the result only completes text.
 >
@@ -281,11 +263,11 @@ A full script for the talk, written to be spoken. It runs about 9 minutes 20 sec
 
 ---
 
-## 16. What changes in my day-to-day
+## 15. What changes in my day-to-day
 
-*0:20 · [9:20]*
+*0:20 · [8:30]*
 
-> To finish: cost is tokens. Meaning is vectors. Output is sampling. And knowledge is parameters.
+> To finish: cost is tokens. Meaning is vectors. And output is sampling.
 >
 > If you want to go further, the next step is calling the model from code, with structured output and tool use.
 >
@@ -297,6 +279,6 @@ A full script for the talk, written to be spoken. It runs about 9 minutes 20 sec
 
 - Slide 4 (tokenizer): skip the last paragraph.
 - Slide 9 (attention): skip the last paragraph.
-- Slide 15 (training): name the three stages and skip the details.
+- Slide 14 (training): name the three stages and skip the details.
 
 These save about 35 seconds.
