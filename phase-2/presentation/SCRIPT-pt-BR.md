@@ -2,7 +2,7 @@
 
 Tradução de `SCRIPT.md`. Os slides estão em inglês, então as frases de exemplo que aparecem na tela continuam em inglês.
 
-Roteiro completo da apresentação, escrito para ser falado. Leva cerca de 8 minutos e 40 segundos num ritmo normal de fala, o que deixa tempo para perguntas dentro dos 10 minutos. Se você fala devagar, use os cortes do final.
+Roteiro completo da apresentação, escrito para ser falado. Leva cerca de 8 minutos e 50 segundos num ritmo normal de fala, o que deixa tempo para perguntas dentro dos 10 minutos. Se você fala devagar, use os cortes do final.
 
 - **[→]** significa ir para o próximo slide.
 - Nos slides de código, os passos estão numerados no código e na lista à direita. **(passo N)** mostra de qual parte numerada você está falando, para você apontar para ela.
@@ -160,8 +160,6 @@ Roteiro completo da apresentação, escrito para ser falado. Leva cerca de 8 min
 > Em "The server crashed because it ran out of memory", quando o modelo lê "it", ele dá um peso para cada token anterior. "server" recebe a maior parte da atenção, então o modelo sabe a que "it" se refere.
 >
 > Ele só olha para trás, nunca para frente. E um transformer faz isso com milhares de tokens, em muitas camadas.
->
-> Ele não está simulando um texto sendo digitado, ele esta realmente pensando qual a proxima palavra que vai ser utilizada.
 
 **[→]**
 
@@ -169,21 +167,43 @@ Roteiro completo da apresentação, escrito para ser falado. Leva cerca de 8 min
 
 ## 10. Um token por vez, por probabilidade
 
-*0:30 · [5:30]*
+*0:40 · [5:40]*
 
 > O quarto conceito é o principal. O modelo não escreve uma resposta inteira. Ele prevê um token.
 >
 > Dado "The payment service is", ele dá uma probabilidade para cada próximo token possível, e "down" é o mais provável.
 >
-> A gente escolhe um, adiciona ao texto e roda o modelo de novo, até um token de parada. O quanto essa escolha é aleatória depende da temperatura. Antes, vamos ver esse loop no código.
+> A gente escolhe um, adiciona ao texto e roda o modelo de novo, até um token de parada.
+>
+> É por isso que a resposta aparece aos poucos. Não é uma animação: o modelo realmente gera um token por vez, e cada token novo é calculado a partir de tudo que veio antes.
+>
+> O quanto essa escolha é aleatória depende da temperatura, que é o próximo slide.
 
 **[→]**
 
 ---
 
-## 11. Explicando o código: o modelo bigrama
+## 11. Quão aleatória é a próxima escolha?
 
-*1:05 · [6:35]*
+*0:40 · [6:20]*
+
+> Então o que é temperatura? É um número que controla o quanto a próxima escolha é aleatória. Antes de escolher, ela reajusta as probabilidades.
+>
+> Com temperatura baixa, o favorito quase sempre ganha. O modelo pequeno que eu vou mostrar a seguir fica preso repetindo "the the the".
+>
+> Com 1, as escolhas seguem as chances que o modelo aprendeu, e saem pedaços que parecem palavras.
+>
+> Com temperatura alta, as barras ficam planas e as opções raras ganham uma chance real. Vira ruído.
+>
+> Então: temperatura baixa para tarefas exatas, como JSON ou extração, e mais alta para tarefas criativas.
+
+**[→]**
+
+---
+
+## 12. Explicando o código: o modelo bigrama
+
+*1:05 · [7:25]*
 
 > Este é o menor modelo de linguagem possível: um modelo bigrama. Ele prevê o próximo caractere usando só o caractere atual.
 
@@ -199,7 +219,7 @@ Roteiro completo da apresentação, escrito para ser falado. Leva cerca de 8 min
 
 **(passo 3)**
 
-> Para escolher o próximo caractere, cada contagem é elevada à potência de um dividido pela temperatura. Eu explico isso no próximo slide.
+> Esta linha aplica a temperatura que acabamos de ver: cada contagem é elevada à potência de um dividido pela temperatura.
 
 **(passo 4)**
 
@@ -211,27 +231,9 @@ Roteiro completo da apresentação, escrito para ser falado. Leva cerca de 8 min
 
 ---
 
-## 12. Quão aleatória é a próxima escolha?
-
-*0:40 · [7:15]*
-
-> Então o que é temperatura? É um número que controla o quanto a próxima escolha é aleatória. Antes de escolher, ela reajusta as probabilidades.
->
-> Com temperatura baixa, o favorito quase sempre ganha, e o meu bigrama fica preso repetindo "the the the".
->
-> Com 1, as escolhas seguem as chances que o modelo aprendeu, e saem pedaços que parecem palavras.
->
-> Com temperatura alta, as barras ficam planas e as opções raras ganham uma chance real. Vira ruído.
->
-> Então: temperatura baixa para tarefas exatas, como JSON ou extração, e mais alta para tarefas criativas.
-
-**[→]**
-
----
-
 ## 13. Explicando o código: um LLM de verdade
 
-*0:30 · [7:45]*
+*0:30 · [7:55]*
 
 > Esta é a mesma ideia com um modelo de verdade, o Llama 3.2.
 
@@ -253,7 +255,7 @@ Roteiro completo da apresentação, escrito para ser falado. Leva cerca de 8 min
 
 ## 14. De previsor de texto a assistente
 
-*0:35 · [8:20]*
+*0:35 · [8:30]*
 
 > Treinar significa ajustar o modelo um pouquinho de cada vez, com uma quantidade enorme de exemplos, para ele errar menos. Isso acontece em três etapas.
 >
@@ -271,7 +273,7 @@ Roteiro completo da apresentação, escrito para ser falado. Leva cerca de 8 min
 
 ## 15. O que muda no meu dia a dia
 
-*0:20 · [8:40]*
+*0:20 · [8:50]*
 
 > Para fechar: custo é token. Significado é vetor. E resposta é sorteio.
 >

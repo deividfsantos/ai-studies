@@ -1,6 +1,6 @@
 # How LLMs work — What to say on each slide
 
-A full script for the talk, written to be spoken. It runs about 8 minutes 40 seconds at a normal speaking pace, which leaves time for questions inside 10 minutes. If you speak slowly, use the cuts at the end.
+A full script for the talk, written to be spoken. It runs about 8 minutes 50 seconds at a normal speaking pace, which leaves time for questions inside 10 minutes. If you speak slowly, use the cuts at the end.
 
 - **[→]** means go to the next slide.
 - On the code slides, the steps are numbered on the code and in the list on the right. **(step N)** shows which numbered part you're talking about, so you can point at it.
@@ -165,21 +165,43 @@ A full script for the talk, written to be spoken. It runs about 8 minutes 40 sec
 
 ## 10. One token at a time, by probability
 
-*0:30 · [5:30]*
+*0:40 · [5:40]*
 
 > The fourth concept is the core one. The model doesn't write a whole answer. It predicts one token.
 >
 > Given "The payment service is", it gives a probability to every possible next token, and "down" is the most likely.
 >
-> We pick one, append it, and run the model again, until a stop token. How random that pick is depends on the temperature. First, let's see this loop in code.
+> We pick one, append it, and run the model again, until a stop token.
+>
+> That's why answers appear word by word. It's not an animation: the model really produces one token at a time, and each new token is calculated from everything before it.
+>
+> How random that pick is depends on the temperature, which is the next slide.
 
 **[→]**
 
 ---
 
-## 11. Code walkthrough: the bigram model
+## 11. How random is the next pick?
 
-*1:05 · [6:35]*
+*0:40 · [6:20]*
+
+> So what is temperature? It's a number that controls how random the next pick is. Before picking, it reshapes the probabilities.
+>
+> With a low temperature, the favorite almost always wins. The tiny model I'll show next gets stuck repeating "the the the".
+>
+> At 1, picks follow the odds the model learned, and we get word-like chunks.
+>
+> With a high temperature, the bars get flat and rare options get a real chance. It becomes noise.
+>
+> So: low temperature for exact tasks like JSON or extraction, higher for creative tasks.
+
+**[→]**
+
+---
+
+## 12. Code walkthrough: the bigram model
+
+*1:05 · [7:25]*
 
 > This is the smallest possible language model: a bigram model. It predicts the next character using only the current one.
 
@@ -195,7 +217,7 @@ A full script for the talk, written to be spoken. It runs about 8 minutes 40 sec
 
 **(step 3)**
 
-> To pick the next character, each count is raised to the power of one divided by the temperature. I'll explain that on the next slide.
+> This line applies the temperature we just saw: each count is raised to the power of one divided by the temperature.
 
 **(step 4)**
 
@@ -207,27 +229,9 @@ A full script for the talk, written to be spoken. It runs about 8 minutes 40 sec
 
 ---
 
-## 12. How random is the next pick?
-
-*0:40 · [7:15]*
-
-> So what is temperature? It's a number that controls how random the next pick is. Before picking, it reshapes the probabilities.
->
-> With a low temperature, the favorite almost always wins, and my bigram gets stuck repeating "the the the".
->
-> At 1, picks follow the odds the model learned, and we get word-like chunks.
->
-> With a high temperature, the bars get flat and rare options get a real chance. It becomes noise.
->
-> So: low temperature for exact tasks like JSON or extraction, higher for creative tasks.
-
-**[→]**
-
----
-
 ## 13. Code walkthrough: a real LLM
 
-*0:30 · [7:45]*
+*0:30 · [7:55]*
 
 > Here's the same idea with a real model, Llama 3.2.
 
@@ -249,7 +253,7 @@ A full script for the talk, written to be spoken. It runs about 8 minutes 40 sec
 
 ## 14. From text predictor to assistant
 
-*0:35 · [8:20]*
+*0:35 · [8:30]*
 
 > Training means adjusting the model a tiny bit at a time, with huge amounts of examples, so it makes fewer mistakes. It happens in three stages.
 >
@@ -267,7 +271,7 @@ A full script for the talk, written to be spoken. It runs about 8 minutes 40 sec
 
 ## 15. What changes in my day-to-day
 
-*0:20 · [8:40]*
+*0:20 · [8:50]*
 
 > To finish: cost is tokens. Meaning is vectors. And output is sampling.
 >

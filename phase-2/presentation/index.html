@@ -92,6 +92,8 @@
   .mapcard .tag code { text-transform: none; letter-spacing: 0; font-size: 15px; }
   .walk.compact ol.steps li { padding: 13px 0; }
   .mapcard pre { margin: 10px 0 0; font: 20px/1.45 var(--mono); color: var(--ink); }
+  .callout { border-left: 4px solid var(--accent); padding: 6px 0 6px 22px; font-size: 27px; line-height: 1.35; border-radius: 0; }
+  .callout b { color: var(--accent); }
   /* ---------- title ---------- */
   .title-slide { background: var(--ink); color: #F5F2EA; }
   .title-slide .wrap { position: absolute; left: 100px; right: 100px; top: 230px; }
@@ -512,7 +514,7 @@ static double cosineSimilarity(float[] a, float[] b) {
 </section>
 
 <!-- ============ 10 · Next-token loop ============ -->
-<section class="slide" data-time="0:30">
+<section class="slide" data-time="0:40">
   <div class="kicker">04 · Next-token prediction</div>
   <h2>One token at a time, by probability</h2>
   <div class="fill"><div class="loop">
@@ -530,15 +532,55 @@ static double cosineSimilarity(float[] a, float[] b) {
     </div>
   </div>
   <div class="cycle"><span class="s">pick</span><span class="a">→</span><span class="s">append</span><span class="a">→</span><span class="s">repeat</span><span class="a" style="font-size:24px; margin-left:20px">how random the pick is = <b style="color:var(--ink)">temperature</b></span></div>
-  <p class="note" style="margin-top:22px">Illustrative numbers</p></div>
+  <p class="callout" style="margin-top:34px"><b>Not an animation:</b> answers appear word by word because each token is really computed one at a time.</p>
+  <p class="note" style="margin-top:16px">Illustrative numbers</p></div>
   <aside class="notes"><ul>
     <li>The model doesn't write an answer: it predicts one token, as a probability for every possible token.</li>
     <li>Pick one, append it, run again. A long answer is this loop, many times.</li>
-    <li>How random that pick is: temperature. First, let's see the loop in code.</li>
+    <li>That's why answers appear word by word: not an animation, each token is really computed one at a time from everything before it.</li>
+    <li>How random that pick is: temperature, next slide.</li>
   </ul></aside>
 </section>
 
-<!-- ============ 11 · Code: Bigram ============ -->
+<!-- ============ 11 · Temperature ============ -->
+<section class="slide" data-time="0:40">
+  <div class="kicker">05 · Temperature</div>
+  <h2>How random is the next pick?</h2>
+  <div class="fill"><div class="temps">
+    <div class="tcol">
+      <div class="thead"><b>Low</b> · T = 0.2</div>
+      <p class="tcap">The favorite almost always wins</p>
+      <div class="dist"><div class="r pick"><code>h</code><div class="b" style="width:99.1%"></div><span>89%</span></div><div class="r"><code>e</code><div class="b" style="width:6.7%"></div><span>6%</span></div><div class="r"><code>space</code><div class="b" style="width:3.1%"></div><span>3%</span></div><div class="r"><code>i</code><div class="b" style="width:1.2%"></div><span>1%</span></div><div class="r"><code>o</code><div class="b" style="width:1.0%"></div><span>1%</span></div><div class="r"><code>a</code><div class="b" style="width:1.0%"></div><span>&lt;1%</span></div></div>
+      <span class="tag" style="display:block; margin:18px 0 8px">Bigram output (next slide)</span>
+      <pre>the ang ang the the the t</pre>
+    </div>
+    <div class="tcol">
+      <div class="thead"><b>Normal</b> · T = 1.0</div>
+      <p class="tcap">Picks follow the learned odds</p>
+      <div class="dist"><div class="r pick"><code>h</code><div class="b" style="width:35.6%"></div><span>32%</span></div><div class="r"><code>e</code><div class="b" style="width:20.0%"></div><span>18%</span></div><div class="r"><code>space</code><div class="b" style="width:17.8%"></div><span>16%</span></div><div class="r"><code>i</code><div class="b" style="width:14.4%"></div><span>13%</span></div><div class="r"><code>o</code><div class="b" style="width:13.3%"></div><span>12%</span></div><div class="r"><code>a</code><div class="b" style="width:10.0%"></div><span>9%</span></div></div>
+      <span class="tag" style="display:block; margin:18px 0 8px">Bigram output (next slide)</span>
+      <pre>thonsy acar.ampudd s athr</pre>
+    </div>
+    <div class="tcol">
+      <div class="thead"><b>High</b> · T = 2.0</div>
+      <p class="tcap">Rare options get a real chance</p>
+      <div class="dist"><div class="r pick"><code>h</code><div class="b" style="width:25.6%"></div><span>23%</span></div><div class="r"><code>e</code><div class="b" style="width:20.0%"></div><span>18%</span></div><div class="r"><code>space</code><div class="b" style="width:18.9%"></div><span>17%</span></div><div class="r"><code>i</code><div class="b" style="width:16.7%"></div><span>15%</span></div><div class="r"><code>o</code><div class="b" style="width:15.6%"></div><span>14%</span></div><div class="r"><code>a</code><div class="b" style="width:14.4%"></div><span>13%</span></div></div>
+      <span class="tag" style="display:block; margin:18px 0 8px">Bigram output (next slide)</span>
+      <pre>tic, wodefasuscabld by'sw</pre>
+    </div>
+  </div>
+  <p class="trule"><b>Low</b> for exact tasks: JSON, extraction <span class="sep">·</span> <b>High</b> for creative tasks: names, ideas</p>
+  <p class="note" style="margin-top:10px">Next character after <code class="inline">t</code> · illustrative counts, weight = count<sup>1/T</sup></p></div>
+  <aside class="notes"><ul>
+    <li>Temperature is a number that controls how random the next pick is. Before picking, the probabilities are reshaped.</li>
+    <li>Low (0.2): the favorite takes almost everything. The tiny model on the next slide gets stuck repeating "the the the".</li>
+    <li>Normal (1.0): picks follow the odds the model learned. Word-like chunks.</li>
+    <li>High (2.0): the bars get flat, rare options get a real chance. Noise.</li>
+    <li>Rule of thumb: low for exact tasks like JSON or extraction, higher for creative tasks.</li>
+  </ul></aside>
+</section>
+
+<!-- ============ 12 · Code: Bigram ============ -->
 <section class="slide codeslide" data-time="1:05">
   <div class="kicker">Code walkthrough · 02</div>
   <h2>The smallest language model: train and sample</h2>
@@ -571,7 +613,7 @@ private char sample(Map&lt;Character, Integer&gt; next, double temperature) {
       <ol class="steps">
         <li><span class="n">1</span><div>Walk the text in pairs<small><code class="inline">t</code> → <code class="inline">h</code>, <code class="inline">h</code> → <code class="inline">e</code> …</small></div></li>
         <li><span class="n">2</span><div>Training = counting<small>Map of maps: counts[current][next]++</small></div></li>
-        <li><span class="n">3</span><div>Temperature: count<sup>1/T</sup><small>Explained on the next slide</small></div></li>
+        <li><span class="n">3</span><div>Temperature: count<sup>1/T</sup><small>From the previous slide</small></div></li>
         <li><span class="n">4</span><div>Weighted random pick<small>Repeat 300× = generated text</small></div></li>
       </ol>
       <div class="mapcard">
@@ -591,44 +633,6 @@ private char sample(Map&lt;Character, Integer&gt; next, double temperature) {
     <li>Step 3: temperature is one line: raise each count to the power 1/T. Low T exaggerates the winner, high T flattens.</li>
     <li>Step 4: weighted random pick. Roll a number up to the total, subtract weights until it runs out. generate() calls this 300 times.</li>
     <li>An LLM replaces the counting table with a neural network, but the generation loop is the same.</li>
-  </ul></aside>
-</section>
-
-<!-- ============ 12 · Temperature ============ -->
-<section class="slide" data-time="0:40">
-  <div class="kicker">05 · Temperature</div>
-  <h2>How random is the next pick?</h2>
-  <div class="fill"><div class="temps">
-    <div class="tcol">
-      <div class="thead"><b>Low</b> · T = 0.2</div>
-      <p class="tcap">The favorite almost always wins</p>
-      <div class="dist"><div class="r pick"><code>h</code><div class="b" style="width:99.1%"></div><span>89%</span></div><div class="r"><code>e</code><div class="b" style="width:6.7%"></div><span>6%</span></div><div class="r"><code>space</code><div class="b" style="width:3.1%"></div><span>3%</span></div><div class="r"><code>i</code><div class="b" style="width:1.2%"></div><span>1%</span></div><div class="r"><code>o</code><div class="b" style="width:1.0%"></div><span>1%</span></div><div class="r"><code>a</code><div class="b" style="width:1.0%"></div><span>&lt;1%</span></div></div>
-      <span class="tag" style="display:block; margin:18px 0 8px">Real bigram output</span>
-      <pre>the ang ang the the the t</pre>
-    </div>
-    <div class="tcol">
-      <div class="thead"><b>Normal</b> · T = 1.0</div>
-      <p class="tcap">Picks follow the learned odds</p>
-      <div class="dist"><div class="r pick"><code>h</code><div class="b" style="width:35.6%"></div><span>32%</span></div><div class="r"><code>e</code><div class="b" style="width:20.0%"></div><span>18%</span></div><div class="r"><code>space</code><div class="b" style="width:17.8%"></div><span>16%</span></div><div class="r"><code>i</code><div class="b" style="width:14.4%"></div><span>13%</span></div><div class="r"><code>o</code><div class="b" style="width:13.3%"></div><span>12%</span></div><div class="r"><code>a</code><div class="b" style="width:10.0%"></div><span>9%</span></div></div>
-      <span class="tag" style="display:block; margin:18px 0 8px">Real bigram output</span>
-      <pre>thonsy acar.ampudd s athr</pre>
-    </div>
-    <div class="tcol">
-      <div class="thead"><b>High</b> · T = 2.0</div>
-      <p class="tcap">Rare options get a real chance</p>
-      <div class="dist"><div class="r pick"><code>h</code><div class="b" style="width:25.6%"></div><span>23%</span></div><div class="r"><code>e</code><div class="b" style="width:20.0%"></div><span>18%</span></div><div class="r"><code>space</code><div class="b" style="width:18.9%"></div><span>17%</span></div><div class="r"><code>i</code><div class="b" style="width:16.7%"></div><span>15%</span></div><div class="r"><code>o</code><div class="b" style="width:15.6%"></div><span>14%</span></div><div class="r"><code>a</code><div class="b" style="width:14.4%"></div><span>13%</span></div></div>
-      <span class="tag" style="display:block; margin:18px 0 8px">Real bigram output</span>
-      <pre>tic, wodefasuscabld by'sw</pre>
-    </div>
-  </div>
-  <p class="trule"><b>Low</b> for exact tasks: JSON, extraction <span class="sep">·</span> <b>High</b> for creative tasks: names, ideas</p>
-  <p class="note" style="margin-top:10px">Next character after <code class="inline">t</code> · illustrative counts, weight = count<sup>1/T</sup></p></div>
-  <aside class="notes"><ul>
-    <li>Temperature is a number that controls how random the next pick is. Before picking, the probabilities are reshaped.</li>
-    <li>Low (0.2): the favorite takes almost everything. The bigram gets stuck repeating "the the the".</li>
-    <li>Normal (1.0): picks follow the odds the model learned. Word-like chunks.</li>
-    <li>High (2.0): the bars get flat, rare options get a real chance. Noise.</li>
-    <li>Rule of thumb: low for exact tasks like JSON or extraction, higher for creative tasks.</li>
   </ul></aside>
 </section>
 

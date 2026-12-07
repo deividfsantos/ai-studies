@@ -1,6 +1,6 @@
 # How LLMs work — Speaker notes
 
-About 8:40, 15 slides. Short talking points per slide; the full script is in `SCRIPT.md` (English) and `SCRIPT-pt-BR.md` (Portuguese).
+About 8:50, 15 slides. Short talking points per slide; the full script is in `SCRIPT.md` (English) and `SCRIPT-pt-BR.md` (Portuguese).
 Times are per slide; the running total is in brackets. On the code slides, each point matches a numbered step on the slide.
 
 ## 1. How LLMs work
@@ -84,15 +84,26 @@ Times are per slide; the running total is in brackets. On the code slides, each 
 
 ## 10. One token at a time, by probability
 
-*0:30 · [5:30]*
+*0:40 · [5:40]*
 
 - The model doesn't write an answer: it predicts one token, as a probability for every possible token.
 - Pick one, append it, run again. A long answer is this loop, many times.
-- How random that pick is: temperature. First, let's see the loop in code.
+- That's why answers appear word by word: not an animation, each token is really computed one at a time from everything before it.
+- How random that pick is: temperature, next slide.
 
-## 11. The smallest language model: train and sample
+## 11. How random is the next pick?
 
-*1:05 · [6:35]*
+*0:40 · [6:20]*
+
+- Temperature is a number that controls how random the next pick is. Before picking, the probabilities are reshaped.
+- Low (0.2): the favorite takes almost everything. The tiny model on the next slide gets stuck repeating "the the the".
+- Normal (1.0): picks follow the odds the model learned. Word-like chunks.
+- High (2.0): the bars get flat, rare options get a real chance. Noise.
+- Rule of thumb: low for exact tasks like JSON or extraction, higher for creative tasks.
+
+## 12. The smallest language model: train and sample
+
+*1:05 · [7:25]*
 
 - Step 1: read the training text two characters at a time: current and next.
 - Step 2: training is just counting, in a map of maps. Example on the right: trained on "the theme", the whole model is this small map (after t comes h twice; after e comes a space once and m once). On a README file it learned q → u 89% of the time.
@@ -100,19 +111,9 @@ Times are per slide; the running total is in brackets. On the code slides, each 
 - Step 4: weighted random pick. Roll a number up to the total, subtract weights until it runs out. generate() calls this 300 times.
 - An LLM replaces the counting table with a neural network, but the generation loop is the same.
 
-## 12. How random is the next pick?
-
-*0:40 · [7:15]*
-
-- Temperature is a number that controls how random the next pick is. Before picking, the probabilities are reshaped.
-- Low (0.2): the favorite takes almost everything. The bigram gets stuck repeating "the the the".
-- Normal (1.0): picks follow the odds the model learned. Word-like chunks.
-- High (2.0): the bars get flat, rare options get a real chance. Noise.
-- Rule of thumb: low for exact tasks like JSON or extraction, higher for creative tasks.
-
 ## 13. Same idea with a real LLM
 
-*0:30 · [7:45]*
+*0:30 · [7:55]*
 
 - Step 1: a prompt with many valid answers: name a log parsing library.
 - Step 2: same prompt 5 times at temperature 0 and 5 times at 1. At 0 it should repeat itself; at 1 it should vary.
@@ -120,7 +121,7 @@ Times are per slide; the running total is in brackets. On the code slides, each 
 
 ## 14. From text predictor to assistant
 
-*0:35 · [8:20]*
+*0:35 · [8:30]*
 
 - Training adjusts the model a tiny bit at a time, with huge amounts of examples, so it makes fewer mistakes.
 - Pre-training: the next-token game on a huge amount of text. Most of the cost. The result only continues text.
@@ -130,7 +131,7 @@ Times are per slide; the running total is in brackets. On the code slides, each 
 
 ## 15. What changes in my day-to-day
 
-*0:20 · [8:40]*
+*0:20 · [8:50]*
 
 - Cost is tokens: measure them, choose formats.
 - Meaning is vectors: search by meaning, not keywords.

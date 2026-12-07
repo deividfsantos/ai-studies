@@ -19,7 +19,7 @@ A talk of under 9 minutes in English: six concepts, plus a walkthrough of the co
 | 3–6 | Tokens: what they are, who defines them, results, code | 2:25 |
 | 7–8 | Embeddings and code | 1:30 |
 | 9 | Attention | 0:30 |
-| 10–13 | Next token, bigram code, temperature, real LLM code | 2:45 |
+| 10–13 | Next token, temperature, bigram code, real LLM code | 2:55 |
 | 14 | Training | 0:35 |
 | 15 | Takeaways | 0:20 |
 
