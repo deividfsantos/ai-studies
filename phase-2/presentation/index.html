@@ -91,7 +91,16 @@
   .mapcard { margin-top: 20px; background: var(--card); border: 1px solid var(--rule); border-radius: 14px; padding: 16px 22px; }
   .mapcard .tag code { text-transform: none; letter-spacing: 0; font-size: 15px; }
   .walk.compact ol.steps li { padding: 13px 0; }
-  .mapcard pre { margin: 10px 0 0; font: 20px/1.45 var(--mono); color: var(--ink); }
+  .mapcard pre { margin: 8px 0 0; font: 18px/1.38 var(--mono); color: var(--ink); }
+  .mapres { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--rule); font-size: 18px; }
+  .mapres b { color: var(--accent); }
+  .tight .hbars .r { margin: 10px 0; }
+  .tight .hbars .b { height: 26px; }
+  .tight .stat { padding: 20px 28px; margin-bottom: 18px; }
+  .tight .stat .big { font-size: 64px; }
+  .sentences { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 28px; }
+  .sentences > div { background: var(--card); border: 1px solid var(--rule); border-radius: 14px; padding: 18px 22px; }
+  .sentences p { margin-top: 10px; font: 21px/1.4 var(--serif); }
   .callout { border-left: 4px solid var(--accent); padding: 6px 0 6px 22px; font-size: 27px; line-height: 1.35; border-radius: 0; }
   .callout b { color: var(--accent); }
   /* ---------- title ---------- */
@@ -225,11 +234,11 @@
   <div class="fill" style="--top:250px"><div class="agenda">
     <div class="item">
       <svg width="76" height="76" viewBox="0 0 76 76"><rect x="2" y="24" width="30" height="28" rx="6" fill="#D3E6E3"/><rect x="36" y="24" width="38" height="28" rx="6" fill="#F3D9CC"/></svg>
-      <div><span class="n">01</span><h3>Tokens</h3><span class="exp">01-tokens</span></div>
+      <div><span class="n">01</span><h3>Tokens</h3><span class="exp">experiment 1</span></div>
     </div>
     <div class="item">
       <svg width="76" height="76" viewBox="0 0 76 76"><line x1="8" y1="68" x2="66" y2="40" stroke="#1E6B66" stroke-width="5"/><line x1="8" y1="68" x2="58" y2="24" stroke="#1E6B66" stroke-width="5"/><line x1="8" y1="68" x2="10" y2="8" stroke="#C8471B" stroke-width="5"/></svg>
-      <div><span class="n">02</span><h3>Embeddings</h3><span class="exp">03-embeddings</span></div>
+      <div><span class="n">02</span><h3>Embeddings</h3><span class="exp">experiment 2</span></div>
     </div>
     <div class="item">
       <svg width="76" height="76" viewBox="0 0 76 76"><path d="M66 60 Q 38 0 10 60" fill="none" stroke="#C8471B" stroke-width="6"/><path d="M66 60 Q 52 30 38 60" fill="none" stroke="#C8471B" stroke-width="3" opacity=".5"/><circle cx="10" cy="64" r="5" fill="#1B1F24"/><circle cx="38" cy="64" r="5" fill="#1B1F24"/><circle cx="66" cy="64" r="5" fill="#1B1F24"/></svg>
@@ -237,11 +246,11 @@
     </div>
     <div class="item">
       <svg width="76" height="76" viewBox="0 0 76 76"><rect x="4" y="10" width="68" height="12" rx="2" fill="#C8471B"/><rect x="4" y="30" width="40" height="12" rx="2" fill="#1E6B66"/><rect x="4" y="50" width="22" height="12" rx="2" fill="#1E6B66"/></svg>
-      <div><span class="n">04</span><h3>Next token</h3><span class="exp">02-bigram</span></div>
+      <div><span class="n">04</span><h3>Next token</h3><span class="exp">experiment 3</span></div>
     </div>
     <div class="item">
       <svg width="76" height="76" viewBox="0 0 76 76"><rect x="30" y="4" width="16" height="48" rx="8" fill="#F3D9CC" stroke="#C8471B" stroke-width="3"/><rect x="35" y="22" width="6" height="34" rx="3" fill="#C8471B"/><circle cx="38" cy="60" r="12" fill="#C8471B"/></svg>
-      <div><span class="n">05</span><h3>Temperature</h3><span class="exp">02-bigram</span></div>
+      <div><span class="n">05</span><h3>Temperature</h3><span class="exp">experiment 3</span></div>
     </div>
     <div class="item">
       <svg width="76" height="76" viewBox="0 0 76 76"><rect x="4" y="50" width="20" height="20" rx="3" fill="#B5AE9F"/><rect x="28" y="30" width="20" height="40" rx="3" fill="#1E6B66"/><rect x="52" y="8" width="20" height="62" rx="3" fill="#C8471B"/></svg>
@@ -251,7 +260,7 @@
   <aside class="notes"><ul>
     <li>One question: what happens between the prompt and the answer?</li>
     <li>Six concepts, with three small Java experiments; attention and training are intuition only.</li>
-    <li>All plain Java 21, local models, no API key.</li>
+    <li>All in Java 21 (embeddings with LangChain4j), local models, no API key.</li>
   </ul></aside>
 </section>
 
@@ -311,24 +320,28 @@
 
 <!-- ============ 5 · Tokens results ============ -->
 <section class="slide" data-time="0:30">
-  <div class="kicker">Experiment 01 · results</div>
+  <div class="kicker">Experiment 1 · results</div>
   <h2>Same meaning, different bill</h2>
-  <div class="row" style="align-items:flex-start">
+  <div class="row tight" style="align-items:flex-start">
     <div class="col" style="flex:1.3">
       <span class="tag">Characters per token · higher is cheaper</span>
-      <div class="hbars" style="margin-top:18px">
+      <div class="hbars" style="margin-top:14px">
         <div class="r"><span>English</span><div class="b" style="width:100%"></div><span class="v">5.6</span></div>
         <div class="r"><span>Repeated word</span><div class="b" style="width:96%"></div><span class="v">5.4</span></div>
         <div class="r"><span>Java code</span><div class="b" style="width:76%"></div><span class="v">4.3</span></div>
         <div class="r"><span>Portuguese</span><div class="b warn" style="width:70%"></div><span class="v">3.9</span></div>
         <div class="r"><span>JSON</span><div class="b warn" style="width:40%"></div><span class="v">2.2</span></div>
       </div>
-      <p class="note" style="margin-top:14px">llama3.2 via Ollama · from <code class="inline">01-tokens/RESULTS.md</code></p>
+      <p class="note" style="margin-top:14px">Model: llama3.2, running locally with Ollama</p>
     </div>
     <div class="col">
-      <div class="stat"><div class="big">+71%</div><p>tokens in Portuguese<br><span class="muted">14 → 24 for the same sentence</span></p></div>
+      <div class="stat"><div class="big">+71%</div><p>tokens in Portuguese<br><span class="muted">14 → 24 for the sentences below</span></p></div>
       <div class="stat"><div class="big">2.2</div><p>chars per token in JSON<br><span class="muted">quotes, braces and keys add up</span></p></div>
     </div>
+  </div>
+  <div class="sentences" style="margin-top:22px">
+    <div><span class="tag">English · 14 tokens</span><p>The payment service is down because the database connection pool is exhausted.</p></div>
+    <div><span class="tag">Portuguese · 24 tokens</span><p>O serviço de pagamento está fora do ar porque o pool de conexões do banco de dados se esgotou.</p></div>
   </div>
   <aside class="notes"><ul>
     <li>Same sentence: 14 tokens in English, 24 in Portuguese: 71% more.</li>
@@ -339,7 +352,7 @@
 
 <!-- ============ 6 · Code: TokenCounter ============ -->
 <section class="slide codeslide" data-time="0:45">
-  <div class="kicker">Code walkthrough · 01</div>
+  <div class="kicker">Experiment 1 · code</div>
   <h2>How to count tokens with a local model</h2>
   <div class="walk">
 <pre class="code"><span class="file"><span>code/TokenCounter.java</span><span>countTokens · lines 64–85</span></span>⟦1⟧private static int countTokens(HttpClient client, String text)
@@ -433,7 +446,7 @@
 
 <!-- ============ 8 · Code: Embeddings ============ -->
 <section class="slide codeslide" data-time="0:45">
-  <div class="kicker">Code walkthrough · 03</div>
+  <div class="kicker">Experiment 2 · code</div>
   <h2>Embed sentences and compare them</h2>
   <div class="walk">
 <pre class="code"><span class="file"><span>code/EmbeddingSimilarity.java</span><span>lines 31–36, 51, 79–88</span></span>⟦1⟧EmbeddingModel model = new AllMiniLmL6V2EmbeddingModel();
@@ -579,7 +592,7 @@ static double cosineSimilarity(float[] a, float[] b) {
 
 <!-- ============ 12 · Code: Bigram ============ -->
 <section class="slide codeslide" data-time="1:05">
-  <div class="kicker">Code walkthrough · 02</div>
+  <div class="kicker">Experiment 3 · code</div>
   <h2>The smallest language model: train and sample</h2>
   <div class="walk compact">
 <pre class="code" style="font-size:16px; line-height:1.4"><span class="file"><span>code/BigramModel.java</span><span>train · sample · lines 63–103</span></span>void train(String text) {
@@ -621,6 +634,7 @@ private char sample(Map&lt;Character, Integer&gt; next, double temperature) {
 'e' → {' ': 1, 'm': 1}
 ' ' → {'t': 1}
 'm' → {'e': 1}</pre>
+        <p class="mapres"><b>On a real README:</b> q → u 89% · t → h 24%</p>
       </div>
     </div>
   </div>
@@ -669,7 +683,7 @@ private char sample(Map&lt;Character, Integer&gt; next, double temperature) {
     <div class="col">
       <div class="card" style="background:var(--ink); border-color:var(--ink)">
         <span class="num" style="color:#F29E74">3 EXPERIMENTS</span>
-        <h3 style="color:#F5F2EA">Plain Java, local models, no API key</h3>
+        <h3 style="color:#F5F2EA">Java, local models, no API key</h3>
         <p style="color:#C9CDD3">Token counting · Embeddings · Bigram model</p>
       </div>
       <p style="margin-top:44px; font:600 48px/1 var(--serif)">Questions?</p>
@@ -679,7 +693,7 @@ private char sample(Map&lt;Character, Integer&gt; next, double temperature) {
     <li>Cost is tokens: measure them, choose formats.</li>
     <li>Meaning is vectors: search by meaning, not keywords.</li>
     <li>Output is sampling: choose the temperature on purpose.</li>
-    <li>Everything you saw runs in plain Java, locally, with no API key. Thanks, questions?</li>
+    <li>Everything you saw runs in Java, on my machine, with no API key. Thanks, questions?</li>
   </ul></aside>
 </section>
 

@@ -67,7 +67,7 @@ A full script for the talk, written to be spoken. It runs about 8 minutes 20 sec
 
 > In my first experiment I measured this with Llama 3.2 running locally.
 >
-> The same sentence costs 14 tokens in English and 24 in Portuguese: 71% more, for the same meaning.
+> Look at the two sentences at the bottom: same meaning, 14 tokens in English and 24 in Portuguese. That's 71% more.
 >
 > JSON is the most expensive: only 2.2 characters per token, because every quote, brace and key becomes a token.
 >
@@ -253,7 +253,7 @@ A full script for the talk, written to be spoken. It runs about 8 minutes 20 sec
 
 > To finish: cost is tokens. Meaning is vectors. And output is sampling.
 >
-> And everything you saw runs in plain Java, locally, with no API key.
+> And everything you saw runs in Java, on my machine, with no API key.
 >
 > Thank you! Any questions?
 

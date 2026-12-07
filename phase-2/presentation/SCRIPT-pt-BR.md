@@ -69,7 +69,7 @@ Roteiro completo da apresentação, escrito para ser falado. Leva cerca de 8 min
 
 > No meu primeiro experimento eu medi isso com o Llama 3.2 rodando localmente.
 >
-> A mesma frase custa 14 tokens em inglês e 24 em português: 71% a mais, para o mesmo significado.
+> Vejam as duas frases embaixo: mesmo significado, 14 tokens em inglês e 24 em português. São 71% a mais.
 >
 > JSON é o mais caro: só 2,2 caracteres por token, porque cada aspas, chave e nome de campo vira um token.
 >
@@ -255,7 +255,7 @@ Roteiro completo da apresentação, escrito para ser falado. Leva cerca de 8 min
 
 > Para fechar: custo é token. Significado é vetor. E resposta é sorteio.
 >
-> E tudo o que vocês viram roda em Java puro, localmente, sem API key.
+> E tudo o que vocês viram roda em Java, na minha máquina, sem API key.
 >
 > Obrigado! Alguma pergunta?
 

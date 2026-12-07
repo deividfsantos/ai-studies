@@ -16,7 +16,7 @@ Times are per slide; the running total is in brackets. On the code slides, each 
 
 - One question: what happens between the prompt and the answer?
 - Six concepts, with three small Java experiments; attention and training are intuition only.
-- All plain Java 21, local models, no API key.
+- All in Java 21 (embeddings with LangChain4j), local models, no API key.
 
 ## 3. Models read tokens, not words
 
@@ -128,4 +128,4 @@ Times are per slide; the running total is in brackets. On the code slides, each 
 - Cost is tokens: measure them, choose formats.
 - Meaning is vectors: search by meaning, not keywords.
 - Output is sampling: choose the temperature on purpose.
-- Everything you saw runs in plain Java, locally, with no API key. Thanks, questions?
+- Everything you saw runs in Java, on my machine, with no API key. Thanks, questions?
