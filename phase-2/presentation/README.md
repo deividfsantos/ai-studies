@@ -1,4 +1,4 @@
-# How LLMs work under the hood
+# How LLMs work
 
 A talk of under 9 minutes in English: six concepts, plus a walkthrough of the code from four small Java experiments. The code is explained, not run.
 

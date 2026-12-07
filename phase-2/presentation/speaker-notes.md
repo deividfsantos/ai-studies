@@ -1,9 +1,9 @@
-# How LLMs work under the hood — Speaker notes
+# How LLMs work — Speaker notes
 
 About 8:40, 15 slides. Short talking points per slide; the full script is in `SCRIPT.md` (English) and `SCRIPT-pt-BR.md` (Portuguese).
 Times are per slide; the running total is in brackets. On the code slides, each point matches a numbered step on the slide.
 
-## 1. How LLMs work under the hood
+## 1. How LLMs work
 
 *0:15 · [0:15]*
 

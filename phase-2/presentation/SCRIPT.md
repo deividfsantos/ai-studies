@@ -1,4 +1,4 @@
-# How LLMs work under the hood — What to say on each slide
+# How LLMs work — What to say on each slide
 
 A full script for the talk, written to be spoken. It runs about 8 minutes 40 seconds at a normal speaking pace, which leaves time for questions inside 10 minutes. If you speak slowly, use the cuts at the end.
 
@@ -9,11 +9,11 @@ A full script for the talk, written to be spoken. It runs about 8 minutes 40 sec
 
 ---
 
-## 1. How LLMs work under the hood
+## 1. How LLMs work
 
 *0:15 · [0:15]*
 
-> Hi everyone. Today I'll talk about how large language models work under the hood.
+> Hi everyone. Today I'll talk about how large language models work.
 >
 > I'll go through six concepts, and for four of them I wrote a small Java program, so you'll see some code too.
 

@@ -1,4 +1,4 @@
-# Como os LLMs funcionam por dentro — O que falar em cada slide
+# Como os LLMs funcionam — O que falar em cada slide
 
 Tradução de `SCRIPT.md`. Os slides estão em inglês, então as frases de exemplo que aparecem na tela continuam em inglês.
 
@@ -11,11 +11,11 @@ Roteiro completo da apresentação, escrito para ser falado. Leva cerca de 8 min
 
 ---
 
-## 1. Como os LLMs funcionam por dentro
+## 1. Como os LLMs funcionam
 
 *0:15 · [0:15]*
 
-> Oi, pessoal. Hoje eu vou falar sobre como os grandes modelos de linguagem funcionam por dentro.
+> Oi, pessoal. Hoje eu vou falar sobre como os grandes modelos de linguagem funcionam.
 >
 > Vou passar por seis conceitos, e para quatro deles eu escrevi um pequeno programa em Java, então vocês também vão ver um pouco de código.
 
