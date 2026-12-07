@@ -4,8 +4,8 @@ Tradução de `SCRIPT.md`. Os slides estão em inglês, então as frases de exem
 
 Roteiro completo da apresentação, escrito para ser falado. Leva cerca de 9 minutos e 20 segundos num ritmo normal de fala, o que deixa uma folga dentro dos 10 minutos. Se você fala devagar, use os cortes do final.
 
-- **[→]** significa ir para a próxima página do PDF.
-- Os slides de código têm uma página por passo: a primeira página mostra o código inteiro, e cada página **[→ passo N]** destaca a parte seguinte. Fale o texto do passo depois de ir para a página dele.
+- **[→]** significa ir para o próximo slide.
+- Nos slides de código, os passos estão numerados no código e na lista à direita. **(passo N)** mostra de qual parte numerada você está falando, para você apontar para ela.
 - Os tempos são por slide; o total acumulado está entre colchetes.
 - Você não precisa decorar palavra por palavra. Leia algumas vezes e guarde as frases principais.
 
@@ -85,19 +85,19 @@ Roteiro completo da apresentação, escrito para ser falado. Leva cerca de 9 min
 
 > Vejam como o programa conta tokens.
 
-**[→ passo 1]**
+**(passo 1)**
 
 > É um método só: entra um texto e sai um número.
 
-**[→ passo 2]**
+**(passo 2)**
 
 > Eu monto a requisição com dois truques. `raw: true` manda o texto sem o template de chat, que adicionaria tokens extras. E `num_predict: 1` faz o modelo parar na hora, porque eu só quero que ele leia.
 
-**[→ passo 3]**
+**(passo 3)**
 
 > Depois é um POST HTTP normal para o Ollama no localhost, com o HttpClient que já vem no Java. Sem SDK.
 
-**[→ passo 4]**
+**(passo 4)**
 
 > A resposta tem um campo chamado `prompt_eval_count`: exatamente quantos tokens o modelo leu.
 
@@ -125,23 +125,23 @@ Roteiro completo da apresentação, escrito para ser falado. Leva cerca de 9 min
 
 *0:45 · [4:30]*
 
-**[→ passo 1]**
+**(passo 1)**
 
 > O modelo de embeddings roda dentro da JVM, como uma dependência do Maven, pelo LangChain4j.
 
-**[→ passo 2]**
+**(passo 2)**
 
 > Para cada frase, `embed` devolve 384 números.
 
-**[→ passo 3]**
+**(passo 3)**
 
 > Depois eu comparo cada par de frases.
 
-**[→ passo 4]**
+**(passo 4)**
 
 > Esta é a similaridade de cosseno, escrita na mão. Primeiro, multiplico os dois vetores posição por posição e somo tudo.
 
-**[→ passo 5]**
+**(passo 5)**
 
 > Depois divido pelo tamanho dos dois, para que só a direção importe. Perto de 1 significa o mesmo significado; perto de 0 significa sem relação.
 >
@@ -185,19 +185,19 @@ Roteiro completo da apresentação, escrito para ser falado. Leva cerca de 9 min
 
 > Este é o menor modelo de linguagem possível: um modelo bigrama. Ele prevê o próximo caractere usando só o caractere atual.
 
-**[→ passo 1]**
+**(passo 1)**
 
 > O treinamento lê o texto em pares: o caractere atual e o próximo.
 
-**[→ passo 2]**
+**(passo 2)**
 
 > E o treinamento é só contar, num mapa de mapas. Treinado com um arquivo README, ele aprendeu que depois de "q" vem "u" 89% das vezes.
 
-**[→ passo 3]**
+**(passo 3)**
 
 > Para escolher o próximo caractere, cada contagem é elevada à potência de um dividido pela temperatura. Eu explico isso no próximo slide.
 
-**[→ passo 4]**
+**(passo 4)**
 
 > Depois vem um sorteio com pesos: caracteres com peso maior ganham mais vezes. Repita isso 300 vezes e você tem um texto.
 >
@@ -231,15 +231,15 @@ Roteiro completo da apresentação, escrito para ser falado. Leva cerca de 9 min
 
 > Esta é a mesma ideia com um modelo de verdade, o Llama 3.2.
 
-**[→ passo 1]**
+**(passo 1)**
 
 > Um prompt com muitas respostas boas: sugerir um nome para uma biblioteca que lê logs.
 
-**[→ passo 2]**
+**(passo 2)**
 
 > Eu mando cinco vezes com temperatura 0 e cinco vezes com 1. Com 0, as respostas se repetem; com 1, elas mudam.
 
-**[→ passo 3]**
+**(passo 3)**
 
 > E a temperatura é só um campo na requisição.
 

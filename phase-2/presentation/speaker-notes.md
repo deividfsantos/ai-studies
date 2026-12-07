@@ -1,7 +1,7 @@
 # How LLMs work under the hood — Speaker notes
 
 About 9:20, 16 slides. Short talking points per slide; the full script is in `SCRIPT.md` (English) and `SCRIPT-pt-BR.md` (Portuguese).
-Times are per slide; the running total is in brackets. On the code slides, each point matches one step page in the PDF.
+Times are per slide; the running total is in brackets. On the code slides, each point matches a numbered step on the slide.
 
 ## 1. How LLMs work under the hood
 

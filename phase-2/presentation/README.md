@@ -4,7 +4,7 @@ A talk of about 9 minutes in English: six concepts, plus a walkthrough of the co
 
 | File | What it is |
 | --- | --- |
-| `presentation.pdf` | The slides to present. Code slides have one page per step. |
+| `presentation.pdf` | The slides to present, one page per slide. |
 | `index.html` | The same slides as a web page, to edit or present from a browser. |
 | `SCRIPT.md` | Full script: what to say on each slide and at each code step. |
 | `SCRIPT-pt-BR.md` | The same script in Brazilian Portuguese. |
@@ -25,12 +25,12 @@ A talk of about 9 minutes in English: six concepts, plus a walkthrough of the co
 
 ## Presenting
 
-Open `presentation.pdf` in full screen and use → to move. On a code slide, the first page shows the whole code, and each next page highlights one step: a numbered marker on the code lines matches the numbered label on the right.
+Open `presentation.pdf` in full screen and use → to move. On the code slides, the steps are numbered: a numbered marker on the code lines matches the numbered label on the right.
 
-To present from a browser instead, open `index.html`: → steps through the code the same way, **N** shows the speaker notes with a timer, and **F** goes full screen.
+To present from a browser instead, open `index.html`: on the code slides, → highlights one step at a time, **N** shows the speaker notes with a timer, and **F** goes full screen.
 
 The code on the slides is shortened and wrapped to fit (error handling and output formatting left out). The full, unchanged files are in `code/`, and each slide shows the file name and line numbers.
 
 ## Updating the PDF
 
-If you edit `index.html`, print it from Chrome: Print, Save as PDF, no margins, background graphics on. Printing adds the step pages automatically.
+If you edit `index.html`, print it from Chrome: Print, Save as PDF, no margins, background graphics on.

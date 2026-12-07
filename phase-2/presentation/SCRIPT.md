@@ -2,8 +2,8 @@
 
 A full script for the talk, written to be spoken. It runs about 9 minutes 20 seconds at a normal speaking pace, which leaves some room inside 10 minutes. If you speak slowly, use the cuts at the end.
 
-- **[→]** means go to the next page of the PDF.
-- The code slides have one page per step: the first page shows the whole code, and each **[→ step N]** page highlights the next part. Say that step's text after you move to its page.
+- **[→]** means go to the next slide.
+- On the code slides, the steps are numbered on the code and in the list on the right. **(step N)** shows which numbered part you're talking about, so you can point at it.
 - Times are per slide; the running total is in brackets.
 - You don't need to memorize it word for word. Read it a few times and keep the key sentences.
 
@@ -83,19 +83,19 @@ A full script for the talk, written to be spoken. It runs about 9 minutes 20 sec
 
 > Here's how the program counts tokens.
 
-**[→ step 1]**
+**(step 1)**
 
 > It's one method: a text goes in, a number comes out.
 
-**[→ step 2]**
+**(step 2)**
 
 > I build the request with two tricks. `raw: true` sends the text without the chat template, which would add extra tokens. And `num_predict: 1` makes the model stop right away, because I only want it to read.
 
-**[→ step 3]**
+**(step 3)**
 
 > Then it's a normal HTTP POST to Ollama on localhost, with Java's built-in HttpClient. No SDK.
 
-**[→ step 4]**
+**(step 4)**
 
 > The answer has a field called `prompt_eval_count`: exactly how many tokens the model read.
 
@@ -123,23 +123,23 @@ A full script for the talk, written to be spoken. It runs about 9 minutes 20 sec
 
 *0:45 · [4:30]*
 
-**[→ step 1]**
+**(step 1)**
 
 > The embedding model runs inside the JVM, as a Maven dependency through LangChain4j.
 
-**[→ step 2]**
+**(step 2)**
 
 > For each sentence, `embed` returns 384 numbers.
 
-**[→ step 3]**
+**(step 3)**
 
 > Then I compare every pair of sentences.
 
-**[→ step 4]**
+**(step 4)**
 
 > This is cosine similarity, written by hand. First, multiply the two vectors position by position and add it all up.
 
-**[→ step 5]**
+**(step 5)**
 
 > Then divide by their lengths, so only the direction matters. Close to 1 means the same meaning; close to 0 means unrelated.
 >
@@ -183,19 +183,19 @@ A full script for the talk, written to be spoken. It runs about 9 minutes 20 sec
 
 > This is the smallest possible language model: a bigram model. It predicts the next character using only the current one.
 
-**[→ step 1]**
+**(step 1)**
 
 > Training reads the text in pairs: the current character and the next one.
 
-**[→ step 2]**
+**(step 2)**
 
 > And training is just counting, in a map of maps. Trained on a README file, it learned that after "q" comes "u" 89% of the time.
 
-**[→ step 3]**
+**(step 3)**
 
 > To pick the next character, each count is raised to the power of one divided by the temperature. I'll explain that on the next slide.
 
-**[→ step 4]**
+**(step 4)**
 
 > Then a weighted random pick: characters with bigger weights win more often. Repeat this 300 times and you get text.
 >
@@ -229,15 +229,15 @@ A full script for the talk, written to be spoken. It runs about 9 minutes 20 sec
 
 > Here's the same idea with a real model, Llama 3.2.
 
-**[→ step 1]**
+**(step 1)**
 
 > One prompt with many good answers: suggest a name for a log parsing library.
 
-**[→ step 2]**
+**(step 2)**
 
 > I send it five times at temperature 0 and five times at 1. At 0 the answers repeat; at 1 they change.
 
-**[→ step 3]**
+**(step 3)**
 
 > And temperature is just one field in the request.
 

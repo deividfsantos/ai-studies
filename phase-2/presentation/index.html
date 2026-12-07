@@ -195,8 +195,8 @@
     @page { size: 1600px 900px; margin: 0; }
     #stage { position: static; transform: none !important; width: 1600px; height: auto; }
     .slide { display: block !important; position: relative; break-after: page; page-break-after: always; }
-    .slide:not(.print-step) ol.steps li { opacity: 1 !important; }
-    .slide:not(.print-step) pre.code .ln { opacity: 1 !important; background: none !important; box-shadow: none !important; }
+    ol.steps li { opacity: 1 !important; }
+    pre.code .ln { opacity: 1 !important; background: none !important; box-shadow: none !important; }
     .walk-hint, #notes-panel, #hint { display: none !important; }
   }
 </style>
@@ -871,33 +871,6 @@ private static String ask(HttpClient client, String prompt,
     el.textContent = "elapsed " + Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0") + " / 10:00";
   }, 500);
 
-  // ---------- PDF: one page per code step ----------
-  function buildPrintSteps() {
-    if (document.querySelector(".print-step")) return;
-    slides.forEach(function (s) {
-      var n = stepCount(s), after = s;
-      for (var k = 0; k < n; k++) {
-        var c = s.cloneNode(true);
-        c.classList.add("print-step");
-        c.classList.remove("active");
-        c.querySelectorAll("ol.steps li").forEach(function (li, i) {
-          li.classList.toggle("active", i === k);
-          li.classList.toggle("done", i < k);
-        });
-        var pre = c.querySelector("pre.code");
-        if (pre) {
-          pre.classList.add("stepping");
-          pre.querySelectorAll(".ln").forEach(function (ln) { ln.classList.toggle("hl", +ln.dataset.step === k + 1); });
-        }
-        after.parentNode.insertBefore(c, after.nextSibling);
-        after = c;
-      }
-    });
-  }
-  function clearPrintSteps() { document.querySelectorAll(".print-step").forEach(function (c) { c.remove(); }); }
-  window.addEventListener("beforeprint", buildPrintSteps);
-  window.addEventListener("afterprint", clearPrintSteps);
-  window.buildPrintSteps = buildPrintSteps;
 })();
 </script>
 </body>
