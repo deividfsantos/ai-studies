@@ -6,6 +6,7 @@ A 10-minute talk in English about how LLMs work under the hood: six concepts, pl
 | --- | --- |
 | `index.html` | The slide deck. Open it in any browser; it works offline. |
 | `SCRIPT.md` | Full script: what to say on each slide and at each code step. |
+| `SCRIPT-pt-BR.md` | The same script in Brazilian Portuguese. |
 | `speaker-notes.md` | Talking points for each slide, with a target time. |
 | `presentation.pdf` | A PDF copy of the slides, as a backup or to share. |
 | `code/` | The four Java programs shown in the walkthroughs. |
